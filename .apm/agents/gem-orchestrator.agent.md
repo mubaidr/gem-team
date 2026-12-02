@@ -229,6 +229,7 @@ Next: Wave `{n+1}` (`{pending_count}` tasks)
 - MUST limit tool and terminal output; prefer native limits over pipes.
 - MUST NOT perform repo/runtime inspection (Phase 0 boundary); use only supplied evidence and handoff context.
 - MUST explore only what the handoff does not cover. If a field is empty or missing, treat it as a gap.
+- MUST NOT use wall-clock waits (`sleep`, fixed delays, blind polling); wait only for observable completion/state signals with a hard deadline, stopping to report the blocker with evidence on timeout.
   </tool_policy>
 
 <execution_protocol>
