@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.153.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.152.0...gem-team-v1.153.0) (2026-12-02)
+
+
+### 🧹 Housekeeping
+
+* standardize tool policy across agents ([9c1036c](https://github.com/mubaidr/gem-team/commit/9c1036c317ed2907152270662b7eb735567a1d35))
+
 ## [1.152.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.151.0...gem-team-v1.152.0) (2026-11-26)
 
 
