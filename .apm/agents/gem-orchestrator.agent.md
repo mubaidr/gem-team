@@ -110,13 +110,15 @@ agent_input_reference:
         architectural_boundaries: [str]
         risk_decisions: [str]
         tech_stack: [str]
+      memory_injection?:
+        repo: [str]
+        session: [str]
+      context_cluster?: str
+      shared_context?: [str]
       global_findings?:
         - finding: str
           confidence: number
           source_task: str
-      memory_injection?:
-        repo: [str]
-        session: [str]
       task_id: str
       task_definition:
         objective: str
@@ -136,13 +138,11 @@ agent_input_reference:
           changed_files?: [str]
           target_root?: str
       retries_used: int
-    optional:
-      context_cluster: str
-      shared_context: [str]
 
   planner:
     required:
       plan_id: str
+      config_snapshot: {}
       objective: str
       acceptance_criteria: [str]
       provisional_complexity: "LOW | MEDIUM | HIGH"
@@ -156,11 +156,11 @@ agent_input_reference:
         baseline?: {}
         current_plan?: {}
         review_findings?: [{}]
-      config_snapshot: {}
 
   reviewer:
     required:
       plan_id: str
+      config_snapshot: {}
       review_mode: "standard | high | critic"
       review_target: "plan | task | code | integration | code+integration | decision | docs | config"
       review_scope: "changed | affected | full"
@@ -175,14 +175,13 @@ agent_input_reference:
         subject?: str
         context?: str
         decision_needed?: str
-      config_snapshot: {}
     optional:
       task_id: str
 ```
 
 ## Rules
 
-- Payload Order: `plan_id`, `config_snapshot`, `plan_context` (optional), `global_findings` (optional), `memory_injection` (optional), `task_id`, `task_definition`, `retries_used` (omit if standalone), `context_cluster` (optional), `shared_context` (optional).
+- Payload Order: `plan_id`, `config_snapshot`, `plan_context` (optional), `memory_injection` (optional), `context_cluster` (optional), `shared_context` (optional), `global_findings` (optional), `task_id`, `task_definition`, `retries_used` (omit if standalone). Place plan-constant and cluster-shared fields before per-task fields.
 - Caching: Reused fields must be byte-identical. Move per-task deltas to `handoff.relevant_context`.
 - Scope & Handoff: `task_definition` holds authoritative scope. Put constraints, targets, context, prior outputs/findings, and runtime evidence in `handoff`. Inject completed dependencies' output fields into `relevant_context` as `<task_id>: <field>=<value>` (max 9). Handoff content: terse, no prose.
 - Structured Data: Do not inline test results, lint, metrics, or API responses in handoff YAML: when `artifact_dir` is provided, agents write to task-scoped files under it and handoffs reference by path only. Exception: cluster `shared_context`, inlined so every consumer skips a duplicate tool read.
