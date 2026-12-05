@@ -8,6 +8,7 @@
 * clarify fast-path debug routing logic ([59a2d2e](https://github.com/mubaidr/gem-team/commit/59a2d2e5bc3f5c1b85448097c0242f236e0f212a))
 * standardize agent input reference structure ([344c3c4](https://github.com/mubaidr/gem-team/commit/344c3c4dc60c01a027d7cca409aa81c96d9cfffd))
 * standardize conditional learning language ([ccda947](https://github.com/mubaidr/gem-team/commit/ccda947c5846152f73468d8f56c23d3221ccf5ff))
+* standardize gate attempt accounting and persistence ([c430190](https://github.com/mubaidr/gem-team/commit/c430190740ba7c0426c89342a26dd41f46fc0888))
 * standardize review finding routing to implementer ([d617953](https://github.com/mubaidr/gem-team/commit/d617953017fe9b787e24e2ee6d98c7822c54f90a))
 * standardize review targets and restructure quality gate flow ([0a8858f](https://github.com/mubaidr/gem-team/commit/0a8858f4664353e699057982de79386ed7ae84d9))
 * targeted plan revision using review findings ([3a6d274](https://github.com/mubaidr/gem-team/commit/3a6d2740fb52e418ee10279e547d58c06be39658))
