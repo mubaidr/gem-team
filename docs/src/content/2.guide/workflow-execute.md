@@ -207,15 +207,14 @@ There is no routine post-execution plan review. Add a `review_target: plan` revi
 
 Failure routing uses the same target-based rules as the post-wave gate: concrete `code` or `integration` findings (`file` + `action`) -> `gem-implementer` directly (`gem-debugger` -> `gem-implementer` only for unexplained runtime/test failures); documentation or configuration -> the owning specialist; `plan` -> `gem-planner`. Phase 4 output is blocked until the gate passes or the gate is blocked after its final attempt.
 
-### Gate Attempts, Ordering, and Persistence
+### Gate Attempts and Persistence
 
-Each gate has its own durable attempt counter, separate from the gate's eligibility and status. One gate cycle is one attempt, regardless of how many reviewers run in that cycle.
+Gate attempts are tracked in Orchestrator session state (one gate cycle = one attempt), avoiding extra `plan.yaml` writes before passing gates.
 
-- A gate has at most **two total attempts** across failures and interruptions.
-- Before invoking any reviewer, persist the completed task and wave state, gate eligibility and status, and the incremented gate attempt counter.
-- If attempt one fails, persist the routed repair work before attempt two.
-- If attempt two fails, persist the blocked state, failure reason, and findings. Do not invoke that gate a third time.
-- Persisting state before the gate preserves completed task and wave records if a gate fails or the run is interrupted.
+- A gate has at most **two total attempts** per run.
+- If attempt one fails, route repair work and run attempt two.
+- If attempt two fails, persist `status: blocked`, failure reason, and findings on the affected task/plan without invoking a third attempt.
+- Task and wave status is persisted at wave completion or whenever a task/gate blocks.
 
 ### Task Retries Are Independent
 
@@ -243,12 +242,9 @@ docs/plan/{plan_id}/
     └── ...
 ```
 
-### Status.yaml (Updated Each Wave)
+### Status.yaml (Updated at Wave Boundaries or Blocks)
 
-The mutable execution state is persisted at `docs/plan/{plan_id}/status.yaml`.
-Gate state is durable and survives interruption. Each gate record includes its
-identifier, attempt count, eligibility, status, findings, reason, and repair
-state.
+The mutable execution state is persisted at `docs/plan/{plan_id}/status.yaml` (task/wave completion and any `blocked` reason; no separate `gates` object needed):
 
 ```yaml
 plan_id: "20261121-user-search-api"
@@ -264,19 +260,6 @@ pending_tasks:
     status: "in_progress"
     retries_used: 0
 blocked_tasks: []
-gates:
-  - gate_id: "wave-1-post-wave"
-    attempt_count: 1
-    eligibility: "eligible"
-    status: "failed"
-    findings:
-      - "Integration check failed: missing contract assertion"
-    reason: "Integration reviewer reported a completion-blocking finding"
-    repair_state:
-      state: "routed"
-      target: "integration"
-      owner: "gem-implementer"
-      task_id: "repair-wave-1-integration"
 ```
 
 ### Ephemeral Plans (TRIVIAL/LOW)
@@ -397,11 +380,9 @@ Wave 2 completes (implement-search + write-search-tests). Plan complexity is MED
 | ------------------ | ------------------ | --------- | ------ | --------------------------------------------------- |
 | Code + Integration | `code+integration` | `changed` | `high` | Single-pass code and boundary/contract check on diff |
 
-Before the reviewer runs, the completed task and wave state plus gate attempt 1 are persisted.
+**If review fails**: route concrete findings (`file` + `action`) by `artifact_type` (`code` or `integration`) directly to `gem-implementer` (using `gem-debugger` -> `gem-implementer` only for unexplained test/runtime failures), then run gate attempt 2. Wave 3 remains blocked.
 
-**If review fails**: route concrete findings (`file` + `action`) by `artifact_type` (`code` or `integration`) directly to `gem-implementer` (using `gem-debugger` -> `gem-implementer` only for unexplained test/runtime failures), persist the repair work, then run gate attempt 2. Wave 3 remains blocked.
-
-**If attempt 2 fails**: persist the blocked state, reason, and findings. Do not run attempt 3.
+**If attempt 2 fails**: persist `status: blocked`, reason, and findings. Do not run attempt 3.
 
 A read-only research wave, a documentation-only wave, or a standard `MEDIUM` wave with no `high_risk_signals` would skip the post-wave `gem-reviewer` call.
 
@@ -419,7 +400,7 @@ All waves complete. Plan complexity is MEDIUM with risk signal `api_change`.
 
 There is no routine plan review for MEDIUM work. If the work were HIGH or critic-risk, a `review_target: plan` reviewer would run after this reviewer and check only acceptance-criteria coverage.
 
-**If review fails**: persist the routed repair work and run final gate attempt 2. Phase 4 output remains blocked. If attempt 2 fails, persist the blocked state, reason, and findings without a third attempt.
+**If review fails**: route repair work and run final gate attempt 2. Phase 4 output remains blocked. If attempt 2 fails, persist `status: blocked`, reason, and findings without a third attempt.
 
 ---
 
@@ -470,10 +451,10 @@ After final success for plan `20261121-user-search-api`:
 2. **Cache-lifetime payload order** - Plan-constant → cluster → per-task → per-attempt
 3. **Scoped delegation** - Each agent gets only what it needs
 4. **Verification gates** - Static checks run on every mutating wave (`checks`). Post-wave `gem-reviewer` gates skip read-only, docs-only, and standard `MEDIUM` waves without risk signals; `HIGH` or risk-flagged waves run one `code` or `code+integration` reviewer. The final review runs one `code` or `code+integration` reviewer (skipped if the last wave already passed it with no later edits), with a `plan` reviewer only for HIGH or critic-risk work.
-5. **Persist before gate** - Task and wave state, evidence, gate status, and the incremented gate attempt are persisted before reviewers run.
+5. **Persist at boundaries or blocks** - Task and wave state is persisted at wave completion or when a task/gate blocks, avoiding pre-gate ceremony writes.
 6. **Classify every result** - No blind retries, route to correct handler
 7. **Evidence by reference** - Artifacts in task paths, handoffs reference by path
-8. **Learn after success** - Confidence-gated, stable findings only
+8. **Learn after success** - Stable, check-verified cross-session findings only
 
 ---
 
