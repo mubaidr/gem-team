@@ -69,8 +69,8 @@ One-time assignment based on evidence only:
 | ----------- | ------------------------------------------------------- |
 | **TRIVIAL** | One bounded change, no runtime/dep/contract risk        |
 | **LOW**     | Small, reversible, single domain                        |
-| **MEDIUM**  | Multiple dependent tasks/files/components, no high-risk |
-| **HIGH**    | Any high-risk signal match                              |
+| **MEDIUM**  | Multiple dependent tasks/files, or `TRIVIAL`/`LOW` with `high_risk_signals` |
+| **HIGH**    | `critic_signals`, multi-domain, or >=3 dependent waves/components           |
 
 :::tip[COMPLEXITY DRIVES PROCESS]
 TRIVIAL/LOW → Fast path or in-memory plan. MEDIUM/HIGH → Persistent `plan.yaml` with full workflow.

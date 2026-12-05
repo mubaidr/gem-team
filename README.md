@@ -215,8 +215,9 @@ Gem Team is designed to work out of the box with smart defaults. You can customi
 
 TRIVIAL/LOW work does not invoke the planner or reviewer during planning.
 Pre-execution plan review is conditional: the Orchestrator requests it for HIGH
-complexity, high-risk signals, critic signals, or an explicit review request.
-The review mode is high for HIGH/high-risk work, critic for architecture,
+complexity, critic signals, or an explicit review request (non-critic
+`high_risk_signals` elevate code/integration gates without forcing plan
+reviews). The review mode is high for HIGH/high-risk work, critic for architecture,
 breaking-change, or cross-domain signals, and otherwise standard when the
 request is explicitly review-only. Post-execution plan review is not
 routine: it runs only for HIGH or critic-risk work and checks

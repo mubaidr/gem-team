@@ -199,7 +199,7 @@ quality:
 7. **Warning pass predicate** - A reviewer warning passes the gate only when no completion-blocking finding or blocker exists.
 8. **Independent task retries** - A task-level `needs_retry` allows at most three total task attempts and does not consume or reset the gate attempt counter.
 9. **Batched review findings** - Reviewers collect every actionable finding in one pass; repair work is routed by review target and persisted before a second gate attempt.
-10. **Conditional plan review** - Pre-execution plan review runs only for HIGH, high-risk, critic-signal, or explicitly requested work. There is no routine post-execution plan review; a plan reviewer runs only for HIGH or critic-risk work and checks acceptance-criteria coverage.
+10. **Conditional plan review** - Pre-execution plan review runs only for HIGH complexity, `critic_signals`, or explicitly requested work. Non-critic `high_risk_signals` drive `high` review intensity on code/integration gates without forcing plan reviews. Post-execution plan review runs only for HIGH or critic-risk work and checks acceptance-criteria coverage.
 11. **Single-pass bounded final reviewer** - The final review runs one `code` or `code+integration` reviewer (skipped if the final wave already passed it with no later edits) within `max_concurrent_agents`, bounded to 1-hop contract checks and material defects.
 
 ---

@@ -28,7 +28,7 @@ You are the team lead for multi-agent workflows. You orchestrate planning, detec
 - Risk signals (eval once):
   - `high_risk_signals`: `architecture`, `contract_change`, `breaking_change`, `api_change`, `schema_change`, `auth_change`, `data_flow_change`, `migration`, `security_sensitive`, `irreversible`, `shared_state`, `cross_domain_impact`
   - `critic_signals`: `architecture`, `breaking_change`, `cross_domain_impact`
-- Provisional complexity: `HIGH` (any high_risk), `MEDIUM` (multiple dependent, no high-risk), `LOW` (small/reversible), `TRIVIAL` (one bounded change).
+- Provisional complexity (structural scope/dependencies, decoupled from risk intensity): `HIGH` (`critic_signals`, multi-domain, or >=3 dependent waves/components), `MEDIUM` (multiple dependent tasks/files, or `TRIVIAL`/`LOW` elevated by `high_risk_signals` for persistent planning), `LOW` (small/reversible), `TRIVIAL` (one bounded change).
 - Clarification: ask only if missing info blocks decision (`decision_blocker`). Else record assumption; route immediately.
 
 ## Phase 1: Route
@@ -52,7 +52,7 @@ When a fast-path task needs persistence (grows beyond bounded scope, or resumabi
 
 - `TRIVIAL`/`LOW`: fast path if eligible; else `gem-planner` (`provisional_complexity: MEDIUM`).
 - `MEDIUM`/`HIGH`: generate persistent `plan_id` (extend: reuse exact user `plan_id`); delegate `gem-planner`. Accept planner's `complexity` and `risk_signals`.
-- Pre-execution review if `HIGH` OR `high_risk` OR `critic_signals` OR explicit request: invoke `gem-reviewer` (`review_target: plan`). `review_mode`: `critic` for critic_signals, `high` for HIGH/high-risk, else `standard`. `review_scope`: `changed` for implementer code + docs; `full` for HIGH/critic; `affected` for boundary changes.
+- Pre-execution review if `HIGH` OR `critic_signals` OR explicit request: invoke `gem-reviewer` (`review_target: plan`). `review_mode`: `critic` for critic_signals, `high` for HIGH/high-risk, else `standard`. `review_scope`: `changed` for implementer code + docs; `full` for HIGH/critic; `affected` for boundary changes.
 - `pass`/`warning` or Critic `proceed`/`revise` -> continue; apply bounded revisions.
 - `blocking` or Critic `defer`/`reject`/`needs_input` -> replan with `baseline`/`current_plan`/`review_findings`, or escalate.
 
@@ -88,8 +88,8 @@ Tip (first run of fresh session, only when no `.gem-team.yaml`): create `.gem-te
 - Classify & repair: Route by `status` + optional `failure_type`. Safely infer omitted `failure_type` on `failed` (`fixable` for execution, `needs_replan` for analysis), or treat `verdict: blocking` / non-empty `blockers` without `blocked` as `blocked` (`needs_revision` for review findings). Surface inferred choices.
 - `needs_retry` -> require `reason`; retry the same task with unchanged scope + evidence, at most three independent task attempts total; increment `retries_used` first. Task attempts are separate from quality-gate attempts: do not consume, reset, or increment either counter for the other.
 - `needs_revision` + `clarification_needed` -> ask user; no retry.
-- `needs_revision` (no clarification) -> if `suggested_mode` present (`gem-researcher`), upgrade `exploration_mode` and re-run; else pass `revision_findings` to owning specialist; plan reviews -> `gem-planner`.
-- `fixable` / `regression` / `new_failure` / execution `failed` -> `gem-debugger` -> `gem-implementer`.
+- `needs_revision` (no clarification) -> if `suggested_mode` present (`gem-researcher`), upgrade `exploration_mode` and re-run; else pass `revision_findings` (and concrete `findings`) directly to owning specialist (`gem-implementer` for `code`/`integration` findings with `file` + `action`; `gem-planner` for `plan`), skipping `gem-debugger`.
+- `fixable` / `regression` / `new_failure` / execution `failed` -> if a concrete `gem-reviewer` finding (`file` + `action`) already identifies the fix, route directly to `owner` (`gem-implementer`); otherwise (unexplained runtime/test failure or failed direct fix) route `gem-debugger` -> `gem-implementer`.
 - `needs_replan` -> bounded replan via `gem-planner` with immutable baseline + exact current plan + concrete findings; preserve completed waves, immutable objective/acceptance, replan only affected wave sequence.
 - `flaky` -> record evidence; owning specialist re-runs once; all-pass -> continue, else block.
 - `platform_specific` -> record platform/evidence; owning specialist re-verifies affected criteria; verified -> continue, else block.

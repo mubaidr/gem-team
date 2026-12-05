@@ -133,8 +133,10 @@ Reviewer invocation is not automatic for every task. A reviewer is delegated
 when the Orchestrator selects an eligible plan review, post-wave gate, or final
 review and provides the matching mode, target, scope, criteria, and evidence.
 
-Pre-execution plan review is eligible only when HIGH complexity, high-risk
-signals, critic signals, or an explicit review request is present. The
+Pre-execution plan review is eligible only when HIGH structural complexity,
+`critic_signals` (`architecture`, `breaking_change`, `cross_domain_impact`), or
+an explicit review request is present (non-critic `high_risk_signals` elevate
+code/integration gates to `high` mode without forcing extra `plan` reviews). The
 Orchestrator selects `high` mode for HIGH/high-risk work, `critic` mode for
 architecture, breaking-change, or cross-domain signals, and `standard` mode for
 an explicit review request that has no risk-specific signal.
@@ -184,7 +186,7 @@ The gate passes when the required reviewer passes. A `warning` verdict passes on
 
 Failure routing depends on each finding's `artifact_type` (or the review target). The Orchestrator records both the repair target and the owner in the durable gate state:
 
-- `code` or `integration` -> target matching the finding's `artifact_type`, owner `gem-debugger`, then `gem-implementer`
+- `code` or `integration` -> target matching the finding's `artifact_type`; route concrete reviewer findings (`file` + `action`) directly to `owner` (`gem-implementer`), and use `gem-debugger` -> `gem-implementer` only for unexplained runtime/test failures or failed direct fixes
 - `documentation` or `configuration` -> target matching the review target, owner is the owning specialist
 - `plan` -> target `plan`, owner `gem-planner`
 
@@ -203,7 +205,7 @@ Run one final `gem-reviewer` task with `review_scope: full` (skipped if the fina
 
 There is no routine post-execution plan review. Add a `review_target: plan` reviewer only for `HIGH` or critic-risk work, after the code/integration reviewer finishes, and limit its scope to acceptance-criteria coverage. The plan reviewer is not run in parallel with the code/integration reviewer.
 
-Failure routing uses the same target-based rules as the post-wave gate: `code` or `integration` -> `gem-debugger` -> `gem-implementer`; documentation or configuration -> the owning specialist; `plan` -> `gem-planner`. Phase 4 output is blocked until the gate passes or the gate is blocked after its final attempt.
+Failure routing uses the same target-based rules as the post-wave gate: concrete `code` or `integration` findings (`file` + `action`) -> `gem-implementer` directly (`gem-debugger` -> `gem-implementer` only for unexplained runtime/test failures); documentation or configuration -> the owning specialist; `plan` -> `gem-planner`. Phase 4 output is blocked until the gate passes or the gate is blocked after its final attempt.
 
 ### Gate Attempts, Ordering, and Persistence
 
@@ -273,7 +275,7 @@ gates:
     repair_state:
       state: "routed"
       target: "integration"
-      owner: "gem-debugger"
+      owner: "gem-implementer"
       task_id: "repair-wave-1-integration"
 ```
 
@@ -397,7 +399,7 @@ Wave 2 completes (implement-search + write-search-tests). Plan complexity is MED
 
 Before the reviewer runs, the completed task and wave state plus gate attempt 1 are persisted.
 
-**If review fails**: route findings by `artifact_type` (`code` or `integration`) to `gem-debugger` -> `gem-implementer`, persist the repair work, then run gate attempt 2. Wave 3 remains blocked.
+**If review fails**: route concrete findings (`file` + `action`) by `artifact_type` (`code` or `integration`) directly to `gem-implementer` (using `gem-debugger` -> `gem-implementer` only for unexplained test/runtime failures), persist the repair work, then run gate attempt 2. Wave 3 remains blocked.
 
 **If attempt 2 fails**: persist the blocked state, reason, and findings. Do not run attempt 3.
 

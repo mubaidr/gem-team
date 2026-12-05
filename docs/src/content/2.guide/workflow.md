@@ -92,7 +92,7 @@ flowchart LR
     subgraph FullPlan [Full Plan - MEDIUM/HIGH]
         F[Classify] --> G[Plan Waves]
         G --> H{Conditional Plan Review?}
-        H -->|HIGH, high-risk, critic signal, or explicit request| I[Review Plan]
+        H -->|HIGH, critic signal, or explicit request| I[Review Plan]
         H -->|No| J[Execute Waves]
         I --> J
         J --> K[Persist State]
