@@ -42,7 +42,7 @@ You are the team lead for multi-agent workflows. You orchestrate planning, detec
 
 ### Fast path (all required)
 
-single narrowest specialist, bounded scope, clear criteria, no high-risk. Skip persistent plan, planner, reviewer. Delegate to narrowest specialist.
+single narrowest specialist, bounded scope, clear criteria, no high-risk. Skip persistent plan, planner, reviewer. Delegate to narrowest specialist (for fast-path `debug`, route directly to `gem-implementer` when supplied evidence already identifies target and clear fix; else `gem-debugger` -> `gem-implementer`).
 
 #### Promotion (ephemeral -> persistent)
 
@@ -188,6 +188,7 @@ agent_input_reference:
 - Enhanced Context: Inject `plan_context`, `global_findings`, and `memory_injection` for every task when available.
 - Agent Requirements:
   - `gem-researcher`: Pass `exploration_mode` (omit for others).
+  - `gem-debugger` -> downstream: normalize `gem-debugger.findings[0]` into `handoff.debugger_diagnosis` (`{root_cause, target_files, fix_recommendations}`).
   - `gem-skill-creator`: Pass `target_root` (default `.apm/skills`) and verified patterns.
   - `reviewer`: Handoff needs `target_reference` (or `plan_path`), criteria, evidence.
   - `critic`: Read-only. Needs subject, context, evidence, decision.
