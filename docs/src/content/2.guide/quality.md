@@ -195,12 +195,12 @@ quality:
 3. **Security blocks** - No automated risk acceptance
 4. **Configurable depth** - a11y and visual regression via config
 5. **Simplification built-in** - Not a separate step, part of implementation
-6. **Risk-scoped gates** - Read-only-only and documentation-only waves skip post-wave gates. Other MEDIUM/HIGH or high-risk work runs a post-wave gate and a final review. Each gate has at most two attempts, with state persisted before reviewers run.
+6. **Risk-scoped gates** - Every mutating wave clears deterministic static `checks` (`GATE`/`VERIFY`). Read-only-only, documentation-only, and standard MEDIUM waves without high-risk signals skip post-wave `gem-reviewer` gates; HIGH or risk-flagged waves and final reviews run one `code` or `code+integration` reviewer (with state persisted before reviewers run and at most two gate attempts).
 7. **Warning pass predicate** - A reviewer warning passes the gate only when no completion-blocking finding or blocker exists.
 8. **Independent task retries** - A task-level `needs_retry` allows at most three total task attempts and does not consume or reset the gate attempt counter.
 9. **Batched review findings** - Reviewers collect every actionable finding in one pass; repair work is routed by review target and persisted before a second gate attempt.
 10. **Conditional plan review** - Pre-execution plan review runs only for HIGH, high-risk, critic-signal, or explicitly requested work. There is no routine post-execution plan review; a plan reviewer runs only for HIGH or critic-risk work and checks acceptance-criteria coverage.
-11. **Bounded final reviewers** - The final review runs at most two parallel code and integration reviewers, within `max_concurrent_agents`.
+11. **Single-pass bounded final reviewer** - The final review runs one `code` or `code+integration` reviewer (skipped if the final wave already passed it with no later edits) within `max_concurrent_agents`, bounded to 1-hop contract checks and material defects.
 
 ---
 

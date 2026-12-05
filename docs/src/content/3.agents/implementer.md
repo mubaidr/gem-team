@@ -28,8 +28,8 @@ Implements features, fixes, refactors using TDD. Bug fixes require Debugger diag
 
 1. **Red**: Write failing tests for all acceptance criteria + edge cases
 2. **Green**: Shortest correct diff to pass
-3. **Refactor**: Clean up, all tests pass
-4. **Verify**: Runnable checks for non-trivial changes
+3. **Refactor**: Clean up, lint/typecheck/tests pass
+4. **Verify**: Runnable static and test checks recorded in `checks` (including combined wave checks when converging)
 
 ## Input Handoff
 

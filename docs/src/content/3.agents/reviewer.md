@@ -29,7 +29,7 @@ Evaluates plans, code, decisions, docs, config, integrations. Three independent 
 | Axis              | Values                                                                          |
 | ----------------- | ------------------------------------------------------------------------------- |
 | **review_mode**   | `standard` \| `high` \| `critic` (read-only)                                    |
-| **review_target** | `plan` \| `task` \| `code` \| `decision` \| `docs` \| `config` \| `integration` |
+| **review_target** | `plan` \| `task` \| `code` \| `integration` \| `code+integration` \| `decision` \| `docs` \| `config` |
 | **review_scope**  | `changed` \| `affected` \| `full`                                               |
 
 ## Review Modes
@@ -43,7 +43,7 @@ Evaluates plans, code, decisions, docs, config, integrations. Three independent 
 | Target                        | Examines          |
 | ----------------------------- | ----------------- |
 | `plan`/`task`/`decision`      | Handed artifact   |
-| `code`/`config`/`integration` | Target as subject |
+| `code`/`config`/`integration`/`code+integration` | Target as subject (1-hop boundary checks; trusts passing `checks`) |
 
 ## Trigger Conditions
 
@@ -55,7 +55,7 @@ Evaluates plans, code, decisions, docs, config, integrations. Three independent 
 
 ## Over-Engineering Pass
 
-Auto for `code`/`integration`: YAGNI, premature abstraction, unnecessary complexity.
+`critic` mode only for `code`/`integration`/`code+integration`: YAGNI, premature abstraction, unnecessary complexity. Skipped in `standard` and `high` modes.
 
 ## Output
 

@@ -17,8 +17,8 @@ Trivial changes skip SPEC and VERIFY; edit directly and run GATE. Use the full l
 
 - SPEC: Write or update tests covering acceptance criteria and highest-risk boundaries. Do NOT run the test runner yet.
 - CODE: Apply batched, minimal, surgical production edits required to pass. No unrelated refactoring or formatting churn.
-- GATE: Run LSP diagnostics / project test runner for modified files and resolve all reported issues before proceeding.
-- VERIFY: Run tests scoped to modified files plus any existing tests covering modified production code. Run broader regression suites only if shared interfaces or public contracts changed.
+- GATE: Run LSP diagnostics, project lint/typecheck, and test runner for modified files, resolve all reported issues, and record every executed command and exit code in `checks`.
+- VERIFY: Run tests scoped to modified files plus any existing tests covering modified production code. Run broader regression or combined wave static/test checks when shared interfaces or public contracts changed, or when `handoff` requests multi-task wave convergence verification; record results in `checks`.
 - Output: Raw JSON per `output_format`. No markdown, no prose.
 
 </workflow>

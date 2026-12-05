@@ -143,7 +143,7 @@ an explicit review request that has no risk-specific signal.
 
 ```yaml
 review_mode: "standard" # standard | high | critic
-review_target: "integration" # plan | task | code | decision | docs | config | integration
+review_target: "code+integration" # plan | task | code | integration | code+integration | decision | docs | config
 review_scope: "changed" # changed | affected | full
 handoff:
   target_reference: "src/api/users/search.ts"
@@ -157,22 +157,22 @@ handoff:
     - "src/api/conventions.md"
 ```
 
-**Reviewer evaluates what it's handed** - `plan`/`task`/`decision` reviews don't gather more; `code`/`config`/`integration` reviews read the target as subject.
+**Reviewer evaluates what it's handed** - `plan`/`task`/`decision` reviews don't gather more; `code`/`config`/`integration`/`code+integration` reviews inspect handed targets and 1-hop contract boundaries, trusting passing static/test checks and stopping once material criteria hold with confidence.
 
 ### Post-Wave Quality Gate
 
-The post-wave gate runs after all tasks in a wave complete and before the next wave starts. It is required only when the wave changes code or other non-documentation artifacts and the wave or plan complexity is `MEDIUM` or `HIGH`, or a high-risk signal applies.
+Every mutating wave first clears a deterministic **Static Gate**: the Orchestrator verifies returned task `checks` (`GATE`/`VERIFY`, with multi-task waves running combined static checks on the converging or final task) and routes any failed or missing check as `fixable` before invoking `gem-reviewer`.
 
-- Read-only-only waves (inspection and research with no file or state change) skip the gate.
-- Documentation-only waves (changes limited to documentation artifacts) skip the gate.
-- `MEDIUM`/`HIGH` or high-risk work that is not read-only-only or documentation-only runs the gate.
+A post-wave `gem-reviewer` gate runs after all tasks in a wave complete and before the next wave starts only when the wave is neither read-only-only nor documentation-only AND either its complexity is `HIGH`, a `high_risk_signals` item applies to the wave or plan, or the wave closes a cross-wave interface boundary that later waves depend on. Standard `MEDIUM` waves without `high_risk_signals` skip the post-wave `gem-reviewer` and rely on the Static Gate.
 
-For an eligible wave, run at most two parallel `gem-reviewer` tasks, never exceeding `orchestrator.max_concurrent_agents`:
+Integration signals (`architecture`, `contract_change`, `breaking_change`, `api_change`, `schema_change`, `data_flow_change`, `migration`, `shared_state`, `cross_domain_impact`, `HIGH` complexity, or multi-component/multi-specialist fan-in) determine whether integration checks run alongside code checks.
 
-| Review      | Target        | Scope     | Purpose                             |
-| ----------- | ------------- | --------- | ----------------------------------- |
-| Integration | `integration` | `changed` | Full test suite across wave outputs |
-| Code review | `code`        | `changed` | Review all modified files in wave   |
+For an eligible wave, run one `gem-reviewer` task (`review_scope: changed`), never exceeding `orchestrator.max_concurrent_agents`:
+
+| Condition                  | Target             | Scope     | Purpose                                                    |
+| -------------------------- | ------------------ | --------- | ---------------------------------------------------------- |
+| Code/security risk only    | `code`             | `changed` | Review modified files in wave (1-hop boundary checks)      |
+| Integration signals apply  | `code+integration` | `changed` | Single-pass code + boundary/contract review over wave diff |
 
 `review_mode` follows risk/complexity:
 
@@ -180,12 +180,11 @@ For an eligible wave, run at most two parallel `gem-reviewer` tasks, never excee
 - `high` - HIGH complexity or high-risk signals
 - `critic` - `architecture`, `breaking_change`, `cross_domain_impact` signals
 
-The gate passes only when both required reviewers pass. A `warning` verdict passes only when the reviewer reports no completion-blocking finding or blocker. Reviewers collect every actionable finding in one pass rather than stopping at the first blocking finding.
+The gate passes when the required reviewer passes. A `warning` verdict passes only when the reviewer reports no completion-blocking finding or blocker. Reviewers collect every material actionable finding in one pass rather than stopping at the first blocking finding.
 
-Failure routing depends on the review target. The Orchestrator records both the
-repair target and the owner in the durable gate state:
+Failure routing depends on each finding's `artifact_type` (or the review target). The Orchestrator records both the repair target and the owner in the durable gate state:
 
-- `code` or `integration` -> target matching the review target, owner `gem-debugger`, then `gem-implementer`
+- `code` or `integration` -> target matching the finding's `artifact_type`, owner `gem-debugger`, then `gem-implementer`
 - `documentation` or `configuration` -> target matching the review target, owner is the owning specialist
 - `plan` -> target `plan`, owner `gem-planner`
 
@@ -195,14 +194,14 @@ The next wave is blocked until the gate passes or the gate is blocked after its 
 
 The final review runs after all waves complete and before Phase 4 output. It is required when plan complexity is `MEDIUM` or `HIGH`, or any high-risk signal is present.
 
-Run at most two parallel final reviewers with `review_scope: full`:
+Run one final `gem-reviewer` task with `review_scope: full` (skipped if the final mutating wave already passed the same or broader target with no subsequent code or config edits):
 
-| Review      | Target        | Scope  | Purpose                                 |
-| ----------- | ------------- | ------ | --------------------------------------- |
-| Integration | `integration` | `full` | Full test suite across all plan outputs |
-| Code review | `code`        | `full` | Review all plan-modified files          |
+| Condition                  | Target             | Scope  | Purpose                                                        |
+| -------------------------- | ------------------ | ------ | -------------------------------------------------------------- |
+| Code/security scope only   | `code`             | `full` | Review all plan-modified files (1-hop boundary checks)         |
+| Integration signals apply  | `code+integration` | `full` | Single-pass code + boundary/contract review across plan output |
 
-There is no routine post-execution plan review. Add a `review_target: plan` reviewer only for `HIGH` or critic-risk work, after the code and integration reviewers finish, and limit its scope to acceptance-criteria coverage. The plan reviewer is not run in parallel with the code and integration reviewers.
+There is no routine post-execution plan review. Add a `review_target: plan` reviewer only for `HIGH` or critic-risk work, after the code/integration reviewer finishes, and limit its scope to acceptance-criteria coverage. The plan reviewer is not run in parallel with the code/integration reviewer.
 
 Failure routing uses the same target-based rules as the post-wave gate: `code` or `integration` -> `gem-debugger` -> `gem-implementer`; documentation or configuration -> the owning specialist; `plan` -> `gem-planner`. Phase 4 output is blocked until the gate passes or the gate is blocked after its final attempt.
 
@@ -388,24 +387,21 @@ With `max_concurrent_agents: 4` and independent tasks in a wave:
 
 ## Post-Wave Quality Gate: Concrete Example
 
-Wave 2 completes (implement-search + write-search-tests). Plan complexity is MEDIUM with risk signal `api_change`, and the wave changes code, so the gate is eligible.
+Wave 2 completes (implement-search + write-search-tests). Plan complexity is MEDIUM with risk signal `api_change`, and the wave changes code, so after verifying task `checks` (Static Gate), the post-wave gate is eligible.
 
-**Two reviewers run in parallel**:
+**One combined reviewer runs** (`api_change` is an integration signal):
 
-| Review      | Target        | Scope     | Mode       | Purpose                             |
-| ----------- | ------------- | --------- | ---------- | ----------------------------------- |
-| Integration | `integration` | `changed` | `standard` | Full test suite across wave outputs |
-| Code review | `code`        | `changed` | `standard` | Review all modified files in wave   |
+| Review             | Target             | Scope     | Mode   | Purpose                                             |
+| ------------------ | ------------------ | --------- | ------ | --------------------------------------------------- |
+| Code + Integration | `code+integration` | `changed` | `high` | Single-pass code and boundary/contract check on diff |
 
-Before either reviewer runs, the completed task and wave state plus gate attempt 1 are persisted.
+Before the reviewer runs, the completed task and wave state plus gate attempt 1 are persisted.
 
-**If integration review fails**: route to `gem-debugger` -> `gem-implementer`, persist the repair work, then run gate attempt 2. Wave 3 remains blocked.
-
-**If code review fails**: route to `gem-debugger` -> `gem-implementer`, persist the repair work, then run gate attempt 2. Wave 3 remains blocked.
+**If review fails**: route findings by `artifact_type` (`code` or `integration`) to `gem-debugger` -> `gem-implementer`, persist the repair work, then run gate attempt 2. Wave 3 remains blocked.
 
 **If attempt 2 fails**: persist the blocked state, reason, and findings. Do not run attempt 3.
 
-A read-only research wave or a documentation-only wave would skip this gate, even when the overall plan is MEDIUM.
+A read-only research wave, a documentation-only wave, or a standard `MEDIUM` wave with no `high_risk_signals` would skip the post-wave `gem-reviewer` call.
 
 ---
 
@@ -413,16 +409,15 @@ A read-only research wave or a documentation-only wave would skip this gate, eve
 
 All waves complete. Plan complexity is MEDIUM with risk signal `api_change`.
 
-**Two final reviewers run in parallel** with `review_scope: full`:
+**One final reviewer runs** with `review_scope: full` (skipped if the final mutating wave already passed `code+integration` with no later code/config edits):
 
-| Review      | Target        | Scope  | Mode       | Purpose                                 |
-| ----------- | ------------- | ------ | ---------- | --------------------------------------- |
-| Integration | `integration` | `full` | `standard` | Full test suite across all plan outputs |
-| Code review | `code`        | `full` | `standard` | Review all plan-modified files          |
+| Review             | Target             | Scope  | Mode   | Purpose                                                 |
+| ------------------ | ------------------ | ------ | ------ | ------------------------------------------------------- |
+| Code + Integration | `code+integration` | `full` | `high` | Single-pass code and integration review across all diff |
 
-There is no routine plan review for MEDIUM work. If the work were HIGH or critic-risk, a `review_target: plan` reviewer would run after these reviewers and check only acceptance-criteria coverage.
+There is no routine plan review for MEDIUM work. If the work were HIGH or critic-risk, a `review_target: plan` reviewer would run after this reviewer and check only acceptance-criteria coverage.
 
-**If a review fails**: persist the routed repair work and run final gate attempt 2. Phase 4 output remains blocked. If attempt 2 fails, persist the blocked state, reason, and findings without a third attempt.
+**If review fails**: persist the routed repair work and run final gate attempt 2. Phase 4 output remains blocked. If attempt 2 fails, persist the blocked state, reason, and findings without a third attempt.
 
 ---
 
@@ -472,7 +467,7 @@ After final success for plan `20261121-user-search-api`:
 1. **One wave loop** - Ordered waves, parallel within, clustered contiguously
 2. **Cache-lifetime payload order** - Plan-constant → cluster → per-task → per-attempt
 3. **Scoped delegation** - Each agent gets only what it needs
-4. **Verification gates** - Reviewer only when triggered. Read-only-only and documentation-only waves skip post-wave gates; other MEDIUM/HIGH or high-risk work runs them. The final review runs at most two parallel code and integration reviewers, with a plan reviewer only for HIGH or critic-risk work.
+4. **Verification gates** - Static checks run on every mutating wave (`checks`). Post-wave `gem-reviewer` gates skip read-only, docs-only, and standard `MEDIUM` waves without risk signals; `HIGH` or risk-flagged waves run one `code` or `code+integration` reviewer. The final review runs one `code` or `code+integration` reviewer (skipped if the last wave already passed it with no later edits), with a `plan` reviewer only for HIGH or critic-risk work.
 5. **Persist before gate** - Task and wave state, evidence, gate status, and the incremented gate attempt are persisted before reviewers run.
 6. **Classify every result** - No blind retries, route to correct handler
 7. **Evidence by reference** - Artifacts in task paths, handoffs reference by path

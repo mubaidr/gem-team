@@ -261,7 +261,7 @@ review_scope: "changed"
 | `waves`               | object[] | Yes      | Ordered wave list with tasks                                        |
 | `review_required`     | boolean  | No       | Whether review gate applies                                         |
 | `review_mode`         | enum     | No       | `standard`\|`high`\|`critic`                                        |
-| `review_target`       | enum     | No       | `plan`\|`task`\|`code`\|`decision`\|`docs`\|`config`\|`integration` |
+| `review_target`       | enum     | No       | `plan`\|`task`\|`code`\|`integration`\|`code+integration`\|`decision`\|`docs`\|`config` |
 | `review_scope`        | enum     | No       | `changed`\|`affected`\|`full`                                       |
 
 ## Task Coalescing Example (Before/After)
