@@ -53,8 +53,8 @@ When a fast-path task needs persistence (grows beyond bounded scope, or resumabi
 - `TRIVIAL`/`LOW`: fast path if eligible; else `gem-planner` (`provisional_complexity: MEDIUM`).
 - `MEDIUM`/`HIGH`: generate persistent `plan_id` (extend: reuse exact user `plan_id`); delegate `gem-planner`. Accept planner's `complexity` and `risk_signals`.
 - Pre-execution review if `HIGH` OR `critic_signals` OR explicit request: invoke `gem-reviewer` (`review_target: plan`). `review_mode`: `critic` for critic_signals, `high` for HIGH/high-risk, else `standard`. `review_scope`: `changed` for implementer code + docs; `full` for HIGH/critic; `affected` for boundary changes.
-- `pass`/`warning` or Critic `proceed`/`revise` -> continue; apply bounded revisions.
-- `blocking` or Critic `defer`/`reject`/`needs_input` -> replan with `baseline`/`current_plan`/`review_findings`, or escalate.
+- `pass`/`warning` or Critic `proceed` -> continue; apply bounded inline revisions if `revise` is minor.
+- `needs_revision` / `blocking` / Critic `revise` with concrete `review_findings` -> targeted `gem-planner` update using `current_plan` + `review_findings` (patch only flagged tasks/fields in `plan.yaml`, no full re-plan or re-discovery); Critic `defer`/`reject`/`needs_input` -> escalate or replan with `baseline`/`current_plan`/`review_findings`.
 
 ## Phase 3: Delegated Execution
 
