@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.156.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.155.0...gem-team-v1.156.0) (2026-12-06)
+
+
+### 🧹 Housekeeping
+
+* standardize README links and formatting ([05e1d27](https://github.com/mubaidr/gem-team/commit/05e1d270944ad8aec478aff5ffc02e4277efe223))
+
 ## [1.155.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.154.0...gem-team-v1.155.0) (2026-12-05)
 
 
