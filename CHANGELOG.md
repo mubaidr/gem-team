@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.155.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.154.0...gem-team-v1.155.0) (2026-12-05)
+
+
+### 🧹 Housekeeping
+
+* **main:** release gem-team 1.154.0 ([3fcb11c](https://github.com/mubaidr/gem-team/commit/3fcb11c270a09d8dde9d2649a4f5ed990f343fb2))
+* **main:** release gem-team 1.154.0 ([288f6fc](https://github.com/mubaidr/gem-team/commit/288f6fc07ef368dc6d18f8894b2799cb608affff))
+
 ## [1.154.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.153.0...gem-team-v1.154.0) (2026-12-05)
 
 
