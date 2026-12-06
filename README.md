@@ -269,13 +269,11 @@ Gem Team's design decisions are grounded in verifiable research, provider docume
 | **Context reduction**           | ReCAP: ~95% reduction in compaction/restoration latency; +19.8 to +41.2 accuracy points               | Supports context compaction and scoped handoff strategies                                                     |
 | **Prefix caching systems**      | Don't Break the Cache: 41–80% API cost reduction; Marconi: 34.4× higher token hit rates               | Validates caching layer investment                                                                            |
 
-See the full [Research & Benchmarks](/resources/research) page for all citations, provider pricing tables, gap analysis, and an explicit mapping from each research finding to a Gem Team implementation decision.
-
 ## Learn More
 
 - [Documentation](https://mubaidr.github.io/gem-team/)
-- [Research & Benchmarks](/resources/research) - Evidence base for design decisions
-- [Contributing](https://mubaidr.github.io/gem-team/5.resources/2.contributing.html)
+- [Research & Benchmarks](https://mubaidr.github.io/gem-team/resources/research) - Evidence base for design decisions
+- [Contributing](CONTRIBUTING.md)
 - [License](LICENSE)
 
 ## Support
