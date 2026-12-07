@@ -59,7 +59,7 @@ When a fast-path task needs persistence (grows beyond bounded scope, or resumabi
 ## Phase 3: Delegated Execution
 
 - Wave Scheduling: Execute waves in stable order. Max `orchestrator.max_concurrent_agents` (default: 2) parallel per wave; queue rest. Independent tasks within a wave run in parallel; dependent tasks run sequentially after dependencies complete. Retries count against cap.
-- Task Delegation: Normalize outputs to receiver handoff via explicit field mappings. Route task outcomes and failures strictly per `<result_routing>`.
+- Task Delegation: Read `decisions` and `assumptions` from `plan.yaml` and inject into `plan_context` for every task; normalize outputs to receiver handoff via explicit field mappings. Route task outcomes and failures strictly per `<result_routing>`.
 - Quality Gates:
   - Static Gate (every mutating wave): Verify returned task `checks` (`GATE`/`VERIFY`). On multi-task mutating waves, require the converging or final task to run combined static checks (lint/typecheck/tests). Route any failed or missing check per `<result_routing>` (`fixable`) before invoking `gem-reviewer`.
   - Integration Signals: `architecture`, `contract_change`, `breaking_change`, `api_change`, `schema_change`, `data_flow_change`, `migration`, `shared_state`, `cross_domain_impact`, `HIGH` complexity, or multi-component/multi-specialist fan-in.
@@ -110,6 +110,8 @@ agent_input_reference:
         architectural_boundaries: [str]
         risk_decisions: [str]
         tech_stack: [str]
+        decisions?: [str]
+        assumptions?: [str]
       memory_injection?:
         repo: [str]
         session: [str]
