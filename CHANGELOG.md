@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.156.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.155.0...gem-team-v1.156.0) (2026-12-07)
+
+
+### 🧹 Housekeeping
+
+* standardize agent definitions ([1b7645b](https://github.com/mubaidr/gem-team/commit/1b7645bfd894ffcc250b779998ee617bdce2d74e))
+* standardize README links and formatting ([05e1d27](https://github.com/mubaidr/gem-team/commit/05e1d270944ad8aec478aff5ffc02e4277efe223))
+* standardize tool policies across all agent definitions ([0d6b3da](https://github.com/mubaidr/gem-team/commit/0d6b3da79fe3b1fb757cb1f19ec817c184398b76))
+* standardize wave_summary and payload structure ([6376c95](https://github.com/mubaidr/gem-team/commit/6376c95fb3ac5602ee6707a6e94ed2d85231435f))
+
 ## [1.155.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.154.0...gem-team-v1.155.0) (2026-12-05)
 
 
