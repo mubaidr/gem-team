@@ -127,7 +127,7 @@ Gem Team maintains a public research & evidence base that documents the verifiab
 
 - **Location**: `docs/src/content/5.resources/research.md`
 - **Navigation entry**: Added to `.navigation.yml` under Resources with label "Research & Benchmarks" and link `/resources/research`
-- **Contents**: Prompt caching pricing (OpenAI, Anthropic, Google Gemini), multi-agent vs single-agent benchmarks (ProcPilot, MAFBench, ChainSWE), TDD effectiveness (TiCoder), model routing (RouteLLM, Hybrid LLM, UCCI), context reduction (ReCAP, State Compression), prefix caching research (Don't Break the Cache, KVFlow, Marconi), plus an explicit mapping of each finding to Gem Team implementation decisions
+- **Contents**: Prompt caching pricing (OpenAI, Anthropic, Google Gemini), multi-agent vs single-agent benchmarks (ProcPilot, MAFBench, ChainSWE), TDD effectiveness (TiCoder), model routing (RouteLLM, Hybrid LLM, UCCI), context reduction (ReCAP, State Compression), prefix caching research (Don't Break the Cache, KVFlow, Marconi), agent harness design (FreeHand: presets as crutch for weaker models and cage for frontier models; best harness decides least), plus an explicit mapping of each finding to Gem Team implementation decisions
 
 **Guidelines for adding research**:
 

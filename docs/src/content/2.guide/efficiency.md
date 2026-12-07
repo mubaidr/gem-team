@@ -120,7 +120,7 @@ LLM providers cache **exact prompt prefixes**. Gem Team maximizes hits:
 | 99% cached  | ~$0.00067          |
 | 100% hit    | $0.00045           |
 
-**30x cost difference** between miss and hit - that's what makes sub-penny runs possible.
+**30x cost difference** between miss and hit on input tokens - an input-price ratio on the cached portion, not an end-to-end saving. Figures are the author's self-reported development benchmark (DeepSeek V4.1 Flash, 666 runs), not independently audited.
 
 ---
 

@@ -2,50 +2,50 @@
 # This file contains user-configurable settings for gem-team behavior.
 # See https://github.com/mubaidr/gem-team#configuration
 
-# ═══════════════════════════════════════════════════════════
+# ===========================================================
 # ORCHESTRATOR BEHAVIOR
-# ═══════════════════════════════════════════════════════════
+# ===========================================================
 orchestrator:
   # Maximum number of agents that can run in parallel
   # Higher = faster execution, but more rps/ rpm usage
-  max_concurrent_agents: 2
+  max_concurrent_agents: 3
 
   # Git commit wave output on integration gate pass
   # Clean audit trail per wave; skip if not desired
   git_commit_on_gate_pass: false
 
-# ═══════════════════════════════════════════════════════════
+# ===========================================================
 # MODEL ROUTING
-# ═══════════════════════════════════════════════════════════
+# ===========================================================
 model_routing:
   # Let the orchestrator select a model tier for each delegated agent
   enabled: false
 
   tiers:
     # Planning, diagnosis, critique, and verification benefit from stronger reasoning
-    premium: "gpt-5.6-sol (openai)"
+    premium: "gpt-5.6-sol (openai)" # example; set to a model your host exposes
 
     # Exploration and routine implementation are optimized for speed and cost
-    explore: "gpt-5.6-luna (openai)"
+    explore: "gpt-5.6-luna (openai)" # example; set to a model your host exposes
 
-# ═══════════════════════════════════════════════════════════
+# ===========================================================
 # QUALITY & VERIFICATION
-# ═══════════════════════════════════════════════════════════
+# ===========================================================
 quality:
   # Enable visual regression testing (screenshot comparison)
-  visual_regression_enabled: false
+  visual_regression_enabled: false # consumed by gem-browser-tester
 
   # Screenshot difference threshold (higher = stricter)
   # 0.99 = very strict | 0.95 = balanced | 0.90 = lenient
-  visual_diff_threshold: 0.95
+  visual_diff_threshold: 0.95 # consumed by gem-browser-tester
 
   # Accessibility audit depth (used by gem-browser-tester)
   # none | basic | full
   a11y_audit_level: full
 
-# ═══════════════════════════════════════════════════════════
+# ===========================================================
 # DEVOPS & DEPLOYMENT
-# ═══════════════════════════════════════════════════════════
+# ===========================================================
 devops:
   # Require explicit approval for these environments
   # staging/production | empty array = no approval required
@@ -58,9 +58,9 @@ devops:
   # Automatically rollback deployment on failure
   auto_rollback_on_failure: false
 
-# ═══════════════════════════════════════════════════════════
+# ===========================================================
 # TESTING
-# ═══════════════════════════════════════════════════════════
+# ===========================================================
 testing:
   # Capture screenshots on test failures
   screenshot_on_failure: true

@@ -24,6 +24,7 @@ This page documents the evidence base behind Gem Team's architectural decisions.
 | Model routing               | RouteLLM: >2× cost reduction without quality loss; UCCI: 31% cost reduction (95% CI [27%, 35%])     | Informs model routing between small/large models                                                              |
 | Context reduction           | ReCAP: ~95% reduction in compaction/restoration latency; +19.8 to +41.2 accuracy points             | Supports context compression strategies                                                                       |
 | Prefix caching systems      | Don't Break the Cache: 41–80% API cost reduction; Marconi: 34.4× higher token hit rates             | Validates caching layer investment                                                                            |
+| Agent harness design        | Bitter Lesson applied to agent harnesses: fixed presets help weaker models but constrain frontier models; best harness decides least | Challenges fully prescriptive orchestration; supports selective relaxation of gates and handoffs              |
 
 ## Prompt Caching Pricing
 
@@ -98,6 +99,23 @@ Source: [https://arxiv.org/abs/2505.18286](https://arxiv.org/abs/2505.18286)
 Source: [https://doi.org/10.18653/2026.emnlp-main.371](https://doi.org/10.18653/2026.emnlp-main.371)
 
 - Performance drop up to 70% as chain length increases, due to context-carrying challenges
+
+## Agent Harness Design (FreeHand)
+
+### FreeHand (Microsoft Research)
+
+Sources: [https://microsoft.github.io/FreeHand/](https://microsoft.github.io/FreeHand/), [https://arxiv.org/abs/2612.02442](https://arxiv.org/abs/2612.02442), [https://github.com/microsoft/FreeHand](https://github.com/microsoft/FreeHand)
+
+- Paper: "Freehand: The Bitter Lesson Comes to Agent Harnesses" (arXiv:2612.02442, Microsoft Research et al., December 2026)
+- Core claim: the Bitter Lesson — knowledge built into AI systems helps at first and is eventually outgrown by general methods — now applies to agent harnesses. Presets fixed before the model sees the task (workflows, behavioral rules, fixed timeouts, threshold compaction) act as a crutch for weaker models and a cage for frontier models. "As models grow stronger, the best harness is the one that decides the least."
+- What FreeHand keeps: a ~200-word descriptive runtime prompt (no workflows, behavioral rules, or runtime reminders); a single bash interface where the model sets each command's timeout and builds its own scripts and tools; context self-management via a model-editable history file with no fixed-threshold compaction; a per-turn meter showing context size, tokens (cached share), cost, and elapsed time.
+- Reported results (site-reported; not independently verified; not retrievable from arXiv v1): highest score and lowest cost in all 11 settings across five domains and three frontier model families; +5.1 points vs first-party harnesses (Codex, Claude Code, Gemini CLI) on average at 49% lower cost; fastest on average (other harnesses 17–62% slower). Also outperforms OpenCode, Pi, DeepSeek Harness, and a bash-only harness.
+- Tier caveat: with lower-tier models, first-party prescriptive harnesses still win (by 5.1–6.7 points); FreeHand recommends use with frontier models.
+
+### Limitations
+
+- Results are reported on the FreeHand site and GitHub README; figures were not retrievable from the arXiv v1 abstract at research time. Treat as directional, not independently audited.
+- No head-to-head Gem Team deployment data exists against a FreeHand-style minimal harness.
 
 ## TDD Effectiveness
 
@@ -195,6 +213,7 @@ Source: [https://arxiv.org/abs/2411.19379](https://arxiv.org/abs/2411.19379)
 | Don't Break the Cache: 41–80% cost reduction                                 | Build a caching layer targeting this cost-reduction range                                                                        |
 | KVFlow: up to 2.19× speedup for concurrent multi-agent workflows             | Support concurrent agent execution with shared KV cache                                                                          |
 | Marconi: 34.4× higher token hit rates                                        | Optimize cache key design for high token hit rates                                                                               |
+| Harness presets: crutch for weaker models, cage for frontier models; best harness decides least (FreeHand, arXiv:2612.02442) | Keep prescriptive gates as the default for safety across tiers; apply selective, evidence-backed relaxations only (bounded evidence peeks, conditional memory injection, minimal handoffs, compound shell with bounded timeouts); no unguarded freehand tier switch                                                                                                                                                                                                                                                                                                                                                           |
 
 ## Gaps and Uncertainties
 
@@ -203,6 +222,7 @@ The following limitations should be considered when applying this research:
 - **DeepSeek pricing unverified**: Provider endpoints returned 403/401 blocks during research; no DeepSeek cache pricing figures are included.
 - **No direct study comparing risk-based review vs uniform review**: The risk-gated role allocation design (inspired by ProcPilot) lacks a head-to-head study against uniform review.
 - **No production case studies with dollar amounts**: All cited figures are from academic benchmarks or provider documentation; no Gem Team production deployment data with dollar amounts is available.
+- **FreeHand results unverified**: headline figures (+5.1 points average, −49% cost, 11/11 settings) are site/README-reported and were not retrievable from arXiv v1; no Gem Team production comparison against a minimal harness exists.
 
 ## Reference List
 
@@ -225,3 +245,4 @@ The following limitations should be considered when applying this research:
 17. Don't Break the Cache (arXiv:2601.06007). https://arxiv.org/abs/2601.06007
 18. KVFlow (arXiv:2507.07400). https://arxiv.org/abs/2507.07400
 19. Marconi (arXiv:2411.19379). https://arxiv.org/abs/2411.19379
+20. FreeHand: The Bitter Lesson Comes to Agent Harnesses (Microsoft Research). https://microsoft.github.io/FreeHand/, https://arxiv.org/abs/2612.02442, https://github.com/microsoft/FreeHand
