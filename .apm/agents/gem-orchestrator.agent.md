@@ -59,7 +59,7 @@ When a fast-path task needs persistence (grows beyond bounded scope, or resumabi
 ## Phase 3: Delegated Execution
 
 - Wave Scheduling: Execute waves in stable order. Max `orchestrator.max_concurrent_agents` (default: 2) parallel per wave; queue rest. Independent tasks within a wave run in parallel; dependent tasks run sequentially after dependencies complete. Retries count against cap.
-- Task Delegation: Read `decisions` and `assumptions` from `plan.yaml` and inject into `plan_context` for every task; normalize outputs to receiver handoff via explicit field mappings. Route task outcomes and failures strictly per `<result_routing>`.
+- Task Delegation: Read `decisions` and `assumptions` from `plan.yaml` and inject into `plan_context` for every task. Before delegating tasks in a wave, construct `wave_summary` from completed tasks' `handoff` outputs (implemented_files, api_contract_path, key findings) and shared context deltas; inject as plan-constant prefix for all tasks in that wave. Normalize outputs to receiver handoff via explicit field mappings. Route task outcomes and failures strictly per `<result_routing>`.
 - Quality Gates:
   - Static Gate (every mutating wave): Verify returned task `checks` (`GATE`/`VERIFY`). On multi-task mutating waves, require the converging or final task to run combined static checks (lint/typecheck/tests). Route any failed or missing check per `<result_routing>` (`fixable`) before invoking `gem-reviewer`.
   - Integration Signals: `architecture`, `contract_change`, `breaking_change`, `api_change`, `schema_change`, `data_flow_change`, `migration`, `shared_state`, `cross_domain_impact`, `HIGH` complexity, or multi-component/multi-specialist fan-in.
@@ -106,6 +106,7 @@ agent_input_reference:
     required:
       plan_id: str
       config_snapshot: {}
+      wave_summary?: [str]
       plan_context?:
         architectural_boundaries: [str]
         risk_decisions: [str]
@@ -183,11 +184,11 @@ agent_input_reference:
 
 ## Rules
 
-- Payload Order: `plan_id`, `config_snapshot`, `plan_context` (optional), `memory_injection` (optional), `context_cluster` (optional), `shared_context` (optional), `global_findings` (optional), `task_id`, `task_definition`, `retries_used` (omit if standalone). Place plan-constant and cluster-shared fields before per-task fields.
+- Payload Order: `plan_id`, `config_snapshot`, `wave_summary` (optional), `plan_context` (optional), `memory_injection` (optional), `context_cluster` (optional), `shared_context` (optional), `global_findings` (optional), `task_id`, `task_definition`, `retries_used` (omit if standalone). Place plan-constant and cluster-shared fields before per-task fields.
 - Caching: Reused fields must be byte-identical. Move per-task deltas to `handoff.relevant_context`.
-- Scope & Handoff: `task_definition` holds authoritative scope. Put constraints, targets, context, prior outputs/findings, and runtime evidence in `handoff`. Inject completed dependencies' output fields into `relevant_context` as `<task_id>: <field>=<value>` (default max 9; exceed only with a one-line justification when correctness needs it). Handoff content: minimal sufficient - facts, pointers, and one-line rationale only where it prevents ambiguity.
+- Scope & Handoff: `task_definition` holds authoritative scope. Put constraints, targets, context, prior outputs/findings, and runtime evidence in `handoff`. Inject completed dependencies' output fields into `relevant_context` as `<task_id>: <field>=<value>` (max refs adapts by agent type — implementer: <=5; researcher: <=2; reviewer: <=3; debugger: <=3; default: <=3; exceed only with a one-line justification when correctness needs it). Handoff content: minimal sufficient - facts, pointers, and one-line rationale only where it prevents ambiguity.
 - Structured Data: Do not inline test results, lint, metrics, or API responses in handoff YAML: when `artifact_dir` is provided, agents write to task-scoped files under it and handoffs reference by path only. Exception: cluster `shared_context`, inlined so every consumer skips a duplicate tool read.
-- Enhanced Context: Inject only relevant, size-bounded context. `plan_context` when set; `global_findings` top-N stable facts relevant to the task; `memory_injection` only when at least one item applies, capped (<=5 items) and tagged with why it applies. Skip empty or irrelevant fields; omit the field entirely rather than sending an empty placeholder.
+- Enhanced Context: Inject only relevant, size-bounded context. `plan_context` when set; `global_findings` filter to only findings whose `source_task` is a dependency of the current task or whose `finding` references files in `relevant_context`; omit if none match. `memory_injection` only when at least one item matches task's `relevant_context` files or `context_cluster`; cap adapts by plan complexity — routine MEDIUM: <=3 items; HIGH/critic: <=5 items — and tagged with why it applies. Skip empty or irrelevant fields; omit the field entirely rather than sending an empty placeholder.
 - Agent Requirements:
   - `gem-researcher`: Pass `exploration_mode` (omit for others).
   - `gem-debugger` -> downstream: normalize `gem-debugger.findings[0]` into `handoff.debugger_diagnosis` (`{root_cause, target_files, fix_recommendations}`).
