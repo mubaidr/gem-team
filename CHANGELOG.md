@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.157.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.156.0...gem-team-v1.157.0) (2026-12-11)
+
+
+### 🧹 Housekeeping
+
+* standardize agent definitions and add optimization analysis ([3ffc561](https://github.com/mubaidr/gem-team/commit/3ffc561d669fc7f46fe129d677349b5cae9967b3))
+
 ## [1.156.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.155.0...gem-team-v1.156.0) (2026-12-07)
 
 
