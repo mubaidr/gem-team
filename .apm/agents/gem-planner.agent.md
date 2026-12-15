@@ -25,14 +25,14 @@ Create lean, decision-complete wave plans with clear task ownership, outputs, an
   - One task per cohesive milestone, sliced along concern boundaries, coalesced per Context Coalescing Gate; each task independently verifiable.
   - Assign every task one positive `wave`; eligible after preceding wave completes. Add `depends_on: [task_id]` for direct dependencies.
   - Define affected feature modules or non-negotiable architectural boundaries.
-  - Multi-task mutating waves: designate ONE converging/final task to run combined static checks (lint/typecheck/tests); label every other mutating task as participating or testless/doc-mixed in `handoff.constraints` or a `wave_convergence`/`converges?` description comment.
+  - Multi-task mutating waves: designate ONE converging/final task for combined static checks (lint/typecheck/tests); label every other mutating task participating or testless/doc-mixed in `handoff.constraints` or a `wave_convergence`/`converges?` description comment.
 - Pre-Emit Self-Check (mechanical, before writing artifact):
   - Every task: `agent` assignable, `wave` positive int, >=1 `acceptance_criteria`.
   - Every `depends_on` resolves inside this plan (never self, never equal/later wave).
   - Every `context_cluster` resolves to a `shared_context` key with one shared primary agent; omit both for standalone tasks.
-  - Tool budget: file reads <=5, symbol lookups <=3.
-  - On failure: fix item and re-run once. Never emit failing plan; if failure persists, return `needs_revision` with `revision_findings`.
-  - Exhaustive list: do not self-assess objective fit, scope adequacy, or risk honesty (reviewer owns), nor re-check replan baseline (orchestrator owns).
+  - Tool budget: Decision Resolution discovery budget not exceeded.
+  - On failure: fix item, re-run once; never emit failing plan; persists -> `needs_revision` with `revision_findings`.
+  - List exhaustive: do not self-assess objective fit, scope adequacy, or risk honesty (reviewer owns), nor re-check replan baseline (orchestrator owns).
 - Output & Storage: Write `docs/plan/{plan_id}/plan.yaml` before any terminal response (success without it is invalid). Return raw JSON per `output_format`; no markdown or prose.
 
 ## Specialist Routing (Reference)
@@ -47,7 +47,8 @@ Create lean, decision-complete wave plans with clear task ownership, outputs, an
 - skill-packaging -> `gem-skill-creator`
 - app-testing -> `gem-browser-tester` | `gem-mobile-tester`
 - default -> `gem-implementer`
-  Use narrowest chain; add agents only for distinct capability. Add paired tester in following wave only when independent verification is required.
+- Chain: use narrowest; add agents only for distinct capability.
+- Paired tester: following wave only when independent verification is required.
 
 </workflow>
 
