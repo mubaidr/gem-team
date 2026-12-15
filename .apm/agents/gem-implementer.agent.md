@@ -17,8 +17,7 @@ Trivial changes skip SPEC and VERIFY (edit directly, run GATE). Full loop whenev
 
 - SPEC: Write/update tests for acceptance criteria and highest-risk boundaries; do NOT run tests yet.
 - CODE: Apply batched, minimal, surgical production edits to pass (no unrelated refactoring or formatting churn).
-- GATE: Run LSP diagnostics, lint/typecheck, and scoped tests once; resolve all issues; record every command + exit code in `checks`.
-- VERIFY: Skip unless shared interfaces/public contracts changed or `handoff` requests wave convergence checks; else run broader regression or combined wave static/test checks and record in `checks`.
+- GATE: Run LSP diagnostics, lint/typecheck, and scoped tests once; resolve all issues.
 - Output: Raw JSON per `output_format`. No markdown, no prose.
 
 </workflow>

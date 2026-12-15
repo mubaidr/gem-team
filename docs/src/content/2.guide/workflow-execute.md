@@ -163,7 +163,7 @@ handoff:
 
 ### Post-Wave Quality Gate
 
-Every mutating wave first clears a deterministic **Static Gate**: the Orchestrator verifies returned task `checks` (`GATE`/`VERIFY`, with multi-task waves running combined static checks on the converging or final task). If checks are missing on a testless/doc-mixed wave (declared intent), record the gap and route it to the owning specialist for a `needs_revision`/`blocked` record - do NOT send it to `gem-debugger` as if it were an execution defect. Only a genuinely failed check routes as `fixable` per classification before invoking `gem-reviewer`.
+Every mutating wave first clears a deterministic **Static Gate**: the Orchestrator verifies returned task `checks` (`GATE`/`VERIFY`, with multi-task waves running combined static checks on the converging or final task. If checks are missing on a testless/doc-mixed wave (declared intent), record the gap and route it to the owning specialist for a `needs_revision`/`blocked` record - do NOT send it to `gem-debugger` as if it were an execution defect. Only a genuinely failed check routes as `fixable` per classification before invoking `gem-reviewer`.
 
 A post-wave `gem-reviewer` gate runs after all tasks in a wave complete and before the next wave starts only when the wave closes a cross-wave interface boundary that later waves depend on AND a `high_risk_signals` item applies to the wave or plan. Read-only-only, documentation-only, and zero-code/config waves never run a post-wave reviewer - they rely on the Static Gate. Standard `MEDIUM` waves without `high_risk_signals` skip the post-wave `gem-reviewer`.
 
@@ -171,10 +171,10 @@ Integration signals (`architecture`, `contract_change`, `breaking_change`, `api_
 
 For an eligible wave, run one `gem-reviewer` task (`review_scope: changed`), never exceeding `orchestrator.max_concurrent_agents`:
 
-| Condition                  | Target             | Scope     | Purpose                                                    |
-| -------------------------- | ------------------ | --------- | ---------------------------------------------------------- |
-| Code/security risk only    | `code`             | `changed` | Review modified files in wave (1-hop boundary checks)      |
-| Integration signals apply  | `code+integration` | `changed` | Single-pass code + boundary/contract review over wave diff |
+| Condition                 | Target             | Scope     | Purpose                                                    |
+| ------------------------- | ------------------ | --------- | ---------------------------------------------------------- |
+| Code/security risk only   | `code`             | `changed` | Review modified files in wave (1-hop boundary checks)      |
+| Integration signals apply | `code+integration` | `changed` | Single-pass code + boundary/contract review over wave diff |
 
 `review_mode` follows risk/complexity:
 
@@ -259,20 +259,20 @@ docs/plan/{plan_id}/
 
 After each task, Orchestrator classifies result:
 
-| Classification                            | Meaning                  | Handler                                                               |
-| ----------------------------------------- | ------------------------ | --------------------------------------------------------------------- |
-| `completed`                               | Success, criteria met    | Continue to next task                                                 |
-| `needs_retry`                             | Transient failure        | Retry same task (max 3 total task attempts; increment `retries_used`) |
-| `needs_revision` + `clarification_needed` | Scope ambiguous          | Ask user, no retry                                                    |
-| `needs_revision` (plan)                   | Plan issue               | Planner with `revision_findings`                                      |
-| `needs_revision` (code)                   | Code issue               | Owning specialist with `revision_findings`                            |
-| `failed`                                  | Execution failure        | Infer: `fixable` (code) or `needs_replan` (analysis)                  |
-| `fixable` / `regression` / `new_failure`  | Code bug                 | Concrete finding (file + action) → `gem-implementer` directly; `gem-debugger` → `gem-implementer` only when root cause/evidence is missing   |
-| `needs_replan`                            | Scope/dependencies wrong | Planner (bounded replan)                                              |
-| `flaky`                                   | Intermittent             | Specialist re-runs once                                               |
-| `platform_specific`                       | Platform issue           | Specialist verifies criteria                                          |
-| `test_bug`                                | Test defect              | Debugger → Implementer                                                |
-| `blocked` / `escalate`                    | External dependency      | Stop path, escalate to user                                           |
+| Classification                            | Meaning                  | Handler                                                                                                                                    |
+| ----------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `completed`                               | Success, criteria met    | Continue to next task                                                                                                                      |
+| `needs_retry`                             | Transient failure        | Retry same task (max 3 total task attempts; increment `retries_used`)                                                                      |
+| `needs_revision` + `clarification_needed` | Scope ambiguous          | Ask user, no retry                                                                                                                         |
+| `needs_revision` (plan)                   | Plan issue               | Planner with `revision_findings`                                                                                                           |
+| `needs_revision` (code)                   | Code issue               | Owning specialist with `revision_findings`                                                                                                 |
+| `failed`                                  | Execution failure        | Infer: `fixable` (code) or `needs_replan` (analysis)                                                                                       |
+| `fixable` / `regression` / `new_failure`  | Code bug                 | Concrete finding (file + action) → `gem-implementer` directly; `gem-debugger` → `gem-implementer` only when root cause/evidence is missing |
+| `needs_replan`                            | Scope/dependencies wrong | Planner (bounded replan)                                                                                                                   |
+| `flaky`                                   | Intermittent             | Specialist re-runs once                                                                                                                    |
+| `platform_specific`                       | Platform issue           | Specialist verifies criteria                                                                                                               |
+| `test_bug`                                | Test defect              | Debugger → Implementer                                                                                                                     |
+| `blocked` / `escalate`                    | External dependency      | Stop path, escalate to user                                                                                                                |
 
 ---
 
@@ -361,8 +361,8 @@ Wave 2 completes (implement-search + write-search-tests). Plan complexity is MED
 
 **One combined reviewer runs** (`api_change` is an integration signal):
 
-| Review             | Target             | Scope     | Mode   | Purpose                                             |
-| ------------------ | ------------------ | --------- | ------ | --------------------------------------------------- |
+| Review             | Target             | Scope     | Mode   | Purpose                                              |
+| ------------------ | ------------------ | --------- | ------ | ---------------------------------------------------- |
 | Code + Integration | `code+integration` | `changed` | `high` | Single-pass code and boundary/contract check on diff |
 
 **If review fails**: route concrete findings (`file` + `action`) by `artifact_type` (`code` or `integration`) directly to `gem-implementer` (using `gem-debugger` -> `gem-implementer` only for unexplained test/runtime failures), then run gate attempt 2. Wave 3 remains blocked.
