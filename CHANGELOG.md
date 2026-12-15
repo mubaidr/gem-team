@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.158.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.157.0...gem-team-v1.158.0) (2026-12-15)
+
+
+### 🧹 Housekeeping
+
+* add objective field to integration-review task in plan example ([007d046](https://github.com/mubaidr/gem-team/commit/007d0460beb1507132a68fdda288160ef0706635))
+* clarify and standardize documentation in planner and reviewer agents ([774a2f0](https://github.com/mubaidr/gem-team/commit/774a2f0f8c336670928d87df21d96999febc9d30))
+* clarify quality gates, integration signals, and wave execution rules in workflow docs ([479cb02](https://github.com/mubaidr/gem-team/commit/479cb02f998a9dcb33aed0a63da811f93d6b4803))
+* clarify quality gates, integration signals, and wave execution rules in workflow docs ([8039019](https://github.com/mubaidr/gem-team/commit/8039019ac7e21c39e8edbd124717713199eb6b8d))
+* reorganize quality gates documentation in orchestrator agent ([829c5fd](https://github.com/mubaidr/gem-team/commit/829c5fd8606081c2a342034dcb271a987bca11e7))
+* standardize agent definitions and improve documentation clarity ([a3cf91b](https://github.com/mubaidr/gem-team/commit/a3cf91b7fdff229162b4d4f3445efcf980b15e3e))
+* standardize agent output schemas and clarify minimal output philosophy ([a6f468b](https://github.com/mubaidr/gem-team/commit/a6f468b5b641895b9ad935c1f275e5318d2a60e3))
+* standardize dash character in gem-debugger agent workflow ([1b9ae30](https://github.com/mubaidr/gem-team/commit/1b9ae30fb19f9d48e828b8a99530040bc7219d2b))
+
 ## [1.157.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.156.0...gem-team-v1.157.0) (2026-12-11)
 
 
