@@ -14,7 +14,7 @@ seo:
 
 ```yaml
 orchestrator:
-  max_concurrent_agents: 2
+  max_concurrent_agents: 3
   git_commit_on_gate_pass: false
 ```
 
@@ -22,7 +22,7 @@ orchestrator:
 
 | Setting                                | Type    | Default | Description                                     |
 | -------------------------------------- | ------- | ------- | ----------------------------------------------- |
-| `orchestrator.max_concurrent_agents`   | number  | `2`     | Maximum parallel agent executions per wave      |
+| `orchestrator.max_concurrent_agents`   | number  | `3`     | Maximum parallel agent executions per wave      |
 | `orchestrator.git_commit_on_gate_pass` | boolean | `false` | Auto-commit wave output when review gate passes |
 
 ## Concurrency Guidelines
@@ -34,7 +34,7 @@ orchestrator:
 | **CI/CD heavy**          | 3-4               | More parallel waves       |
 | **Resource constrained** | 1                 | Sequential execution      |
 
-## Example: Wave Execution with Concurrency 2
+## Example: Wave Execution with Concurrency 3
 
 | Wave   | Tasks                     | Parallel Slots | Wall-Clock      |
 | ------ | ------------------------- | -------------- | --------------- |

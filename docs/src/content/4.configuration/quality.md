@@ -16,7 +16,7 @@ seo:
 quality:
   visual_regression_enabled: false
   visual_diff_threshold: 0.95
-  a11y_audit_level: none
+  a11y_audit_level: basic
 ```
 
 ## Example: Visual Regression on a Dynamic Dashboard
@@ -54,7 +54,7 @@ acceptance_criteria:
 | ----------------------------------- | ------- | ------- | -------------------------------------------------- |
 | `quality.visual_regression_enabled` | boolean | `false` | Enable screenshot comparison checks                |
 | `quality.visual_diff_threshold`     | number  | `0.95`  | Visual comparison threshold (0.0 - 1.0)            |
-| `quality.a11y_audit_level`          | enum    | `none`  | Accessibility audit depth: `none`, `basic`, `full` |
+| `quality.a11y_audit_level`          | enum    | `none`  | Accessibility audit depth: `none`, `basic`, `full` - runs only when the acceptance criteria require an a11y/accessibility check; otherwise the agent emits `a11y_skipped` |
 
 ## Visual Regression
 

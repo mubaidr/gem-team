@@ -214,7 +214,7 @@ Gem Team is designed to work out of the box with smart defaults. You can customi
 
 - `review_mode`: `standard`, `high`, or `critic` controls review intensity.
 - `review_target`: `plan`, `task`, `code`, `integration`, `code+integration`, `decision`, `docs`, or `config` selects what is reviewed.
-- `review_scope`: `changed`, `affected`, or `full` limits the evidence breadth.
+- `review_scope`: `changed`, `affected`, `related`, or `full` limits the evidence breadth.
 
 TRIVIAL/LOW work does not invoke the planner or reviewer during planning.
 Pre-execution plan review is conditional: the Orchestrator requests it for HIGH
@@ -225,10 +225,12 @@ breaking-change, or cross-domain signals, and otherwise standard when the
 request is explicitly review-only. Post-execution plan review is not
 routine: it runs only for HIGH or critic-risk work and checks
 acceptance-criteria coverage. Mutating waves clear deterministic static `checks`
-first; post-wave `gem-reviewer` runs selectively for `HIGH` complexity,
-high-risk signals, or cross-wave boundaries using one `code` or
+first; post-wave `gem-reviewer` runs only for waves that close a cross-wave
+interface boundary AND a `high_risk_signals` item applies, using one `code` or
 `code+integration` pass. The final review runs one `code` or `code+integration`
-reviewer (skipped if the last wave already passed it with no later edits).
+reviewer (skipped if the last wave already passed it with no later edits, or if
+the plan is MEDIUM with no high-risk/critic signals and static/verify checks
+passed).
 
 Discussion is answered directly. A requested evaluation or decision becomes a
 read-only challenge with `review_mode: critic`, `review_target: decision`, and

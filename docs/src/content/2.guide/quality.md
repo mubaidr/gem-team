@@ -130,6 +130,8 @@ quality:
 | `basic` | Contrast (4.5:1), ARIA labels, focus indicators, touch targets (44pt/48dp)            |
 | `full`  | All basic + reduced motion, semantic HTML, screen reader testing, keyboard navigation |
 
+The a11y audit runs only when the acceptance criteria explicitly require an a11y/accessibility check; otherwise the agent emits `a11y_skipped` in its output and continues (non-blocking).
+
 ---
 
 ## Visual Regression
@@ -167,7 +169,7 @@ Applied automatically during implementation and review:
 quality:
   visual_regression_enabled: false
   visual_diff_threshold: 0.95
-  a11y_audit_level: none # none | basic | full
+  a11y_audit_level: basic # none | basic | full
 ```
 
 **Task criteria and explicit requests take precedence** over config defaults.
