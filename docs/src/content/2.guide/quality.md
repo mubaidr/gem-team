@@ -197,7 +197,7 @@ quality:
 3. **Security blocks** - No automated risk acceptance
 4. **Configurable depth** - a11y and visual regression via config
 5. **Simplification built-in** - Not a separate step, part of implementation
-6. **Risk-scoped gates** - Every mutating wave clears deterministic static `checks` (`GATE`/`VERIFY`). Read-only-only, documentation-only, and standard MEDIUM waves without high-risk signals skip post-wave `gem-reviewer` gates; HIGH or risk-flagged waves and final reviews run one `code` or `code+integration` reviewer (max two gate attempts in session state; `blocked` persisted on final failure).
+6. **Risk-scoped gates** - Every mutating wave closes when its tasks complete with each task's GATE step (LSP diagnostics, lint/typecheck, scoped tests) passed by completion status; a wave whose tasks declare no checks (testless/doc-mixed intent) records the gap and routes to the owning specialist for `needs_revision`/`blocked`. Read-only-only, documentation-only, and standard MEDIUM waves without high-risk signals skip post-wave `gem-reviewer` gates; HIGH or risk-flagged waves and final reviews run one `code` or `code+integration` reviewer (max two gate attempts in session state; `blocked` persisted on final failure).
 7. **Warning pass predicate** - A reviewer warning passes the gate only when no completion-blocking finding or blocker exists.
 8. **Independent task retries** - A task-level `needs_retry` allows at most three total task attempts and does not consume or reset the gate attempt counter.
 9. **Batched review findings** - Reviewers collect every material finding in one pass; concrete findings route directly to the owning specialist before a second gate attempt.

@@ -163,9 +163,9 @@ handoff:
 
 ### Post-Wave Quality Gate
 
-Every mutating wave first clears a deterministic **Static Gate**: the Orchestrator verifies returned task `checks` (`GATE`/`VERIFY`, with multi-task waves running combined static checks on the converging or final task. If checks are missing on a testless/doc-mixed wave (declared intent), record the gap and route it to the owning specialist for a `needs_revision`/`blocked` record - do NOT send it to `gem-debugger` as if it were an execution defect. Only a genuinely failed check routes as `fixable` per classification before invoking `gem-reviewer`.
+Every mutating wave closes when its tasks complete: each mutating task runs its GATE step (LSP diagnostics, lint/typecheck, scoped tests) per the implementer contract and passes by completion status. If a wave's tasks carry no checks by declared intent (testless/doc-mixed), or the wave mixes documentation with code changes without checks, record the gap and route it to the owning specialist for a `needs_revision`/`blocked` record instead of closing the wave - do NOT send it to `gem-debugger` as if it were an execution defect. Only a genuinely failed check routes as `fixable` per classification before invoking `gem-reviewer`.
 
-A post-wave `gem-reviewer` gate runs after all tasks in a wave complete and before the next wave starts only when the wave closes a cross-wave interface boundary that later waves depend on AND a `high_risk_signals` item applies to the wave or plan. Read-only-only, documentation-only, and zero-code/config waves never run a post-wave reviewer - they rely on the Static Gate. Standard `MEDIUM` waves without `high_risk_signals` skip the post-wave `gem-reviewer`.
+A post-wave `gem-reviewer` gate runs after all tasks in a wave complete and before the next wave starts only when the wave closes a cross-wave interface boundary that later waves depend on AND a `high_risk_signals` item applies to the wave or plan. Read-only-only, documentation-only, and zero-code/config waves never run a post-wave reviewer - they rely on each task's GATE step passing by completion status. Standard `MEDIUM` waves without `high_risk_signals` skip the post-wave `gem-reviewer`.
 
 Integration signals (`architecture`, `contract_change`, `breaking_change`, `api_change`, `schema_change`, `data_flow_change`, `migration`, `shared_state`, `cross_domain_impact`, `HIGH` complexity, or multi-component/multi-specialist fan-in) determine whether integration checks run alongside code checks.
 
@@ -194,7 +194,7 @@ The next wave is blocked until the gate passes or the gate is blocked after its 
 
 ### Final Review Gate
 
-The final review runs after all waves complete and before Phase 4 output. It runs for `MEDIUM`/`HIGH` complexity or when any `high_risk_signals` (or `critic_signals`) applies - and is skipped when no wave mutated code/config, when the final mutating wave already passed the same or broader target with no later code/config edits, or when the plan is `MEDIUM` with no `high_risk_signals` (and no `critic_signals`) and the static/verify checks passed.
+The final review runs after all waves complete and before Phase 4 output. It runs for `MEDIUM`/`HIGH` complexity or when any `high_risk_signals` (or `critic_signals`) applies - and is skipped when no wave mutated code/config, when the final mutating wave already passed the same or broader target with no later code/config edits, or when the plan is `MEDIUM` with no `high_risk_signals` (and no `critic_signals`) and all mutating tasks completed with GATE passed.
 
 Run one final `gem-reviewer` task with `review_scope: changed` (use `related` when HIGH complexity or critic_signals apply) (skipped if the final mutating wave already passed the same or broader target with no subsequent code or config edits):
 
@@ -357,7 +357,7 @@ With `max_concurrent_agents: 4` and independent tasks in a wave:
 
 ## Post-Wave Quality Gate: Concrete Example
 
-Wave 2 completes (implement-search + write-search-tests). Plan complexity is MEDIUM with risk signal `api_change`, and the wave changes code, so after verifying task `checks` (Static Gate), the post-wave gate is eligible.
+Wave 2 completes (implement-search + write-search-tests). Plan complexity is MEDIUM with risk signal `api_change`, and the wave changes code, so after the wave's tasks completed with the GATE step passed, the post-wave gate is eligible.
 
 **One combined reviewer runs** (`api_change` is an integration signal):
 
@@ -435,7 +435,7 @@ After final success for plan `20261121-user-search-api`:
 1. **One wave loop** - Ordered waves, parallel within, clustered contiguously
 2. **Cache-lifetime payload order** - Plan-constant → cluster → per-task → per-attempt
 3. **Scoped delegation** - Each agent gets only what it needs
-4. **Verification gates** - Static checks run on every mutating wave (`checks`). Post-wave `gem-reviewer` gates skip read-only, docs-only, and standard `MEDIUM` waves without risk signals; `HIGH` or risk-flagged waves run one `code` or `code+integration` reviewer. The final review runs one `code` or `code+integration` reviewer (skipped if the last wave already passed it with no later edits), with a `plan` reviewer only for HIGH or critic-risk work.
+4. **Verification gates** - Every mutating wave closes when its tasks complete with each task's GATE step passed by completion status, per the implementer contract. Post-wave `gem-reviewer` gates skip read-only, docs-only, and standard `MEDIUM` waves without risk signals; `HIGH` or risk-flagged waves run one `code` or `code+integration` reviewer. The final review runs one `code` or `code+integration` reviewer (skipped if the last wave already passed it with no later edits), with a `plan` reviewer only for HIGH or critic-risk work.
 5. **Persist at boundaries or blocks** - Task and wave state is persisted at wave completion or when a task/gate blocks, avoiding pre-gate ceremony writes.
 6. **Classify every result** - No blind retries, route to correct handler
 7. **Evidence by reference** - Artifacts in task paths, handoffs reference by path
