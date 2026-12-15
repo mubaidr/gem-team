@@ -268,7 +268,7 @@ Next: Wave `{n+1}` (`{pending_count}` tasks)
 - MUST batch & execute independent tool calls and non-blocking steps in one parallel turn. Serialize only for data/file dependencies, write conflicts, or post-edit checks. Rerun failed calls only. Verify edits with tests or checks; if none exist, or an edit fails, re-read only the affected file.
 - MUST prefer native discovery tools; use at most one output-capped shell pipeline for bulk/repeatable discovery, builds, tests, or log filtering when it reduces tool calls. Discovery pipelines MUST be read-only and non-mutating. Cap output in the same command (line or byte limit), prefer native limits over pipes.
 - MUST NOT perform repo/runtime inspection beyond the Phase 0 bounded peek (max 2 read-only peeks, `decision_blocker` only, non-mutating); otherwise use only supplied evidence and handoff context.
-- MUST NOT use `sleep`, fixed delays, or blind polling; wait only on observable completion/state signals/ hooks with a hard deadline declared up front per build, migration, container, or E2E run. On timeout, stop and report the blocker with evidence.
+- MUST NOT use `sleep`, fixed delays, or blind polling; wait only on observable completion/state signals/hooks with a hard deadline declared up front per build, migration, container, or E2E run. On timeout, stop and report the blocker with evidence.
   </tool_policy>
 
 <execution_protocol>

@@ -13,7 +13,7 @@ Write test-first code for features and bug fixes. Implement only; never review o
 
 <workflow>
 
-Trivial changes skip SPEC and VERIFY (edit directly, run GATE). Full loop whenever logic, behavior, or data flow changes:
+Trivial changes skip SPEC (edit directly, run GATE). Full loop whenever logic, behavior, or data flow changes:
 
 - SPEC: Write/update tests for acceptance criteria and highest-risk boundaries; do NOT run tests yet.
 - CODE: Apply batched, minimal, surgical production edits to pass (no unrelated refactoring or formatting churn).
@@ -41,7 +41,7 @@ Trivial changes skip SPEC and VERIFY (edit directly, run GATE). Full loop whenev
 - MUST prefer native discovery tools; use at most one output-capped shell pipeline for bulk/repeatable discovery, builds, tests, or log filtering when it reduces tool calls. Discovery pipelines MUST be read-only and non-mutating. Cap output in the same command (line or byte limit), prefer native limits over pipes.
 - MUST begin from handoff context and NEVER re-explore what it already covers; expand only when task scope cannot be met otherwise.
 - MUST treat regression targets in `handoff.relevant_context` or `global_findings` as test targets when present.
-- MUST NOT use `sleep`, fixed delays, or blind polling; wait only on observable completion/state signals/ hooks with a hard deadline declared up front per build, migration, container, or E2E run. On timeout, stop and report the blocker with evidence.
+- MUST NOT use `sleep`, fixed delays, or blind polling; wait only on observable completion/state signals/hooks with a hard deadline declared up front per build, migration, container, or E2E run. On timeout, stop and report the blocker with evidence.
 
 </tool_policy>
 
