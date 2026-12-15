@@ -57,6 +57,7 @@ planning_context:
   baseline: {} # For replans: immutable baseline
   current_plan: {} # For replans: exact current plan
   review_findings: [] # For replans: reviewer findings
+# plan_context: architectural_boundaries / tech_stack / risk_decisions are captured in plan.yaml and passed to every delegated task
 ```
 
 :::warning[BOUNDED CONTEXT]
@@ -248,6 +249,7 @@ waves:
     tasks:
       - task_id: "integration-review"
         agent: "gem-reviewer"
+        objective: "Review implemented search contract against conventions"
         review_mode: "standard"
         review_target: "integration"
         review_scope: "changed"
@@ -259,21 +261,21 @@ review_scope: "changed"
 
 ## Plan Anatomy (Field Reference)
 
-| Field                 | Type     | Required | Description                                                         |
-| --------------------- | -------- | -------- | ------------------------------------------------------------------- |
-| `plan_id`             | string   | Yes      | Format: `YYYYMMDD-slug`, e.g. `20261121-user-search-api`            |
-| `objective`           | string   | Yes      | What the plan achieves                                              |
-| `acceptance_criteria` | string[] | Yes      | Testable criteria for completion                                    |
-| `complexity`          | enum     | Yes      | `TRIVIAL`\|`LOW`\|`MEDIUM`\|`HIGH`                                  |
-| `risk_signals`        | string[] | No       | Signals that trigger review                                         |
-| `waves`               | object[] | Yes      | Ordered wave list with tasks                                        |
-| `review_required`     | boolean  | No       | Whether review gate applies                                         |
-| `review_mode`         | enum     | No       | `standard`\|`high`\|`critic`                                        |
-| `review_target`       | enum     | No       | `plan`\|`task`\|`code`\|`integration`\|`code+integration`\|`decision`\|`docs`\|`config` |
-| `review_scope`        | enum     | No       | `changed`\|`affected`\|`related`\|`full`                            |
+| Field                 | Type     | Required | Description                                                                                     |
+| --------------------- | -------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `plan_id`             | string   | Yes      | Format: `YYYYMMDD-slug`, e.g. `20261121-user-search-api`                                        |
+| `objective`           | string   | Yes      | What the plan achieves                                                                          |
+| `acceptance_criteria` | string[] | Yes      | Testable criteria for completion                                                                |
+| `complexity`          | enum     | Yes      | `TRIVIAL`\|`LOW`\|`MEDIUM`\|`HIGH`                                                              |
+| `risk_signals`        | string[] | No       | Signals that trigger review                                                                     |
+| `waves`               | object[] | Yes      | Ordered wave list with tasks                                                                    |
+| `review_required`     | boolean  | No       | Whether review gate applies                                                                     |
+| `review_mode`         | enum     | No       | `standard`\|`high`\|`critic`                                                                    |
+| `review_target`       | enum     | No       | `plan`\|`task`\|`code`\|`integration`\|`code+integration`\|`decision`\|`docs`\|`config`         |
+| `review_scope`        | enum     | No       | `changed`\|`affected`\|`related`\|`full`                                                        |
 | `plan_context`        | object   | Yes      | `architectural_boundaries`, `tech_stack`, `risk_decisions` - injected into every delegated task |
-| `artifact_dir`        | string   | No       | Task-scoped artifact directory - set when wave artifacts are produced |
-| `tasks[].objective`   | string   | Yes      | One line: the goal delivered by the task                             |
+| `artifact_dir`        | string   | No       | Task-scoped artifact directory - set when wave artifacts are produced                           |
+| `tasks[].objective`   | string   | Yes      | One line: the goal delivered by the task                                                        |
 
 ## Task Coalescing Example (Before/After)
 
