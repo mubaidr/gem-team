@@ -34,6 +34,8 @@ Entry point for every task. Coordinates Phase 0-4 workflow. **Never executes spe
 
 ## Key Behaviors
 
+> Minimal output is informational only: agents return only the required minimal output; this adds no work and omits no required completion reporting.
+
 - Evidence-only classification (Phase 0) - no repo inspection
 - Fast path when: single owner, bounded scope, clear criteria, no risk signals
 - Relational invariant fallbacks - infer intent, don't reject valid work

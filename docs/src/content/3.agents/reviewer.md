@@ -59,6 +59,8 @@ Evaluates plans, code, decisions, docs, config, integrations. Three independent 
 
 ## Output
 
+> Minimal output is informational only: agents return only the required minimal output; this adds no work and omits no required completion reporting.
+
 ```yaml
 verdict: "pass" # pass | warning | blocking | needs_revision
 # Critic:

@@ -37,11 +37,8 @@ Use `task_definition.exploration_mode` as budget (default: `scan`); never exceed
   "status": "completed | failed | needs_retry | needs_revision | blocked",
   "failure_type?": "fixable | regression | new_failure | needs_replan | flaky | platform_specific | test_bug | clarification_needed",
   "reason": "string",
-  "mode": "scan | deep | audit | trace | question",
-  "suggested_mode?": "scan | deep | audit | trace | question",
   "tldr": "string",
   "findings": [{ "finding": "string", "source?": "string", "stable?": boolean }],
-  "evidence_path?": "string",
   "blockers": ["string"]
 }
 ```
@@ -72,7 +69,8 @@ Use `task_definition.exploration_mode` as budget (default: `scan`); never exceed
 - ASCII only: no Unicode, emojis, or icons.
 - Omit greetings, sign-offs, filler, caveats, alternatives, and repetition.
 - Minimize payload: omit a field only if its absence equals an explicit empty or null value.
-- `evidence_path?` is optional: emit only when artifacts were produced; omit otherwise.
+- `evidence_path?` is optional: emit only when artifacts were produced; omit otherwise
+- Return only required output; formatting rules do not authorize extra work or excuse mandatory completion reporting.
 
 </output_constraints>
 

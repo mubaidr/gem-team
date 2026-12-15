@@ -152,6 +152,8 @@ The Planner runs a **mechanical self-check** on every MEDIUM/HIGH plan:
 
 **Reviewer receives dedicated handoff** with `target_reference`, `criteria`, `risk_ref`, `evidence`.
 
+**Re-review rule**: a patched plan IS re-reviewed whenever the patch changed acceptance criteria, handoff, or risk_signals, OR complexity/wave structure changed. Skip re-review ONLY when the patch changed none of those (e.g. title/description-only edits). Gate bookkeeping: `gates.plan_review` (attempts + verdict), tracked under the plan-gate max-2 accounting.
+
 ---
 
 ## Plan Persistence
@@ -160,8 +162,7 @@ For MEDIUM/HIGH, plan saved to:
 
 ```
 docs/plan/{plan_id}/
-├── plan.yaml          # Authoritative task source
-├── status.yaml        # Execution state
+├── plan.yaml          # Single authoritative record - baseline objective/criteria immutable; mutable execution state + gates persisted under gates.*
 ├── wave-1/            # Task artifacts
 │   ├── research-api-patterns/
 │   │   ├── findings.md
@@ -205,11 +206,17 @@ acceptance_criteria:
   - "OpenAPI documentation"
 complexity: "MEDIUM"
 risk_signals: ["api_change", "contract_change"]
+plan_context:
+  architectural_boundaries: ["api layer", "user module"]
+  tech_stack: ["TypeScript", "Prisma", "Nuxt"]
+  risk_decisions: ["stateless search", "cursor pagination"]
+artifact_dir: "docs/plan/20261121-user-search-api" # optional; set when wave artifacts are produced
 waves:
   - wave: 1
     tasks:
       - task_id: "research-api-patterns"
         agent: "gem-researcher"
+        objective: "Document REST patterns and locate pagination helper"
         exploration_mode: "scan"
         acceptance_criteria:
           - "Document REST patterns in src/api/"
@@ -223,6 +230,7 @@ waves:
     tasks:
       - task_id: "implement-search"
         agent: "gem-implementer"
+        objective: "Implement GET /api/users/search"
         acceptance_criteria:
           - "Filter by name/email (case-insensitive)"
           - "Pagination with page/limit"
@@ -262,7 +270,10 @@ review_scope: "changed"
 | `review_required`     | boolean  | No       | Whether review gate applies                                         |
 | `review_mode`         | enum     | No       | `standard`\|`high`\|`critic`                                        |
 | `review_target`       | enum     | No       | `plan`\|`task`\|`code`\|`integration`\|`code+integration`\|`decision`\|`docs`\|`config` |
-| `review_scope`        | enum     | No       | `changed`\|`affected`\|`full`                                       |
+| `review_scope`        | enum     | No       | `changed`\|`affected`\|`related`\|`full`                            |
+| `plan_context`        | object   | Yes      | `architectural_boundaries`, `tech_stack`, `risk_decisions` - injected into every delegated task |
+| `artifact_dir`        | string   | No       | Task-scoped artifact directory - set when wave artifacts are produced |
+| `tasks[].objective`   | string   | Yes      | One line: the goal delivered by the task                             |
 
 ## Task Coalescing Example (Before/After)
 
@@ -327,8 +338,7 @@ For MEDIUM/HIGH, plan saved to:
 
 ```
 docs/plan/{plan_id}/
-├── plan.yaml          # Authoritative task source
-├── status.yaml        # Execution state
+├── plan.yaml          # Single authoritative record - baseline objective/criteria immutable; mutable execution state + gates persisted under gates.*
 ├── wave-1/            # Task artifacts
 │   ├── research-api-patterns/
 │   │   ├── findings.md

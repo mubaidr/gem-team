@@ -90,6 +90,8 @@ apm run pack
 # Output Constraints   # ASCII-only, minimal payload, no filler prose
 ```
 
+Minimal output is informational only: agents return only the required minimal output; this adds no work and omits no required completion reporting.
+
 ### Agent Documentation
 
 Agent documentation lives in `docs/src/content/3.agents/`:

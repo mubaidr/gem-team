@@ -48,6 +48,8 @@ Successful pattern (≥2 tasks, confidence ≥0.95) → Orchestrator identifies 
 
 Skills load automatically when task matches `activation_scope` in frontmatter.
 
+> Minimal output is informational only: agents return only the required minimal output; this adds no work and omits no required completion reporting. See also [Workflow: Output](/guide/workflow-output).
+
 ## Definition
 
 [`.apm/agents/gem-skill-creator.agent.md`](/.apm/agents/gem-skill-creator.agent.md)

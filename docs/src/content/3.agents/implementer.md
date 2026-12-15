@@ -47,6 +47,8 @@ task_definition:
 
 ## Output
 
+> Minimal output is informational only: agents return only the required minimal output; this adds no work and omits no required completion reporting.
+
 ```yaml
 status: "completed"
 handoff:

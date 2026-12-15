@@ -50,6 +50,8 @@ Runs scope-selected mobile E2E on simulators/devices. Tests platform-specific be
 
 **Android**: Safe areas (cutouts, gesture nav), IME/keyboard, TalkBack, font scaling, haptics, permissions, back gesture.
 
+> Minimal output is informational only: agents return only the required minimal output; this adds no work and omits no required completion reporting.
+
 ## Definition
 
 [`.apm/agents/gem-mobile-tester.agent.md`](/.apm/agents/gem-mobile-tester.agent.md)

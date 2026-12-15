@@ -21,9 +21,9 @@ seo:
 | Classification      | Trigger                                       | Handler                          | Max Retries |
 | ------------------- | --------------------------------------------- | -------------------------------- | ----------- |
 | `needs_retry`       | Transient (network, flaky test, rate limit)   | Same task, same scope + evidence | 3           |
-| `fixable`           | Code bug in implementation                    | Debugger → Implementer           | -           |
-| `regression`        | Previously working, now broken                | Debugger (bisect) → Implementer  | -           |
-| `new_failure`       | New code, new failure                         | Debugger → Implementer           | -           |
+| `fixable`           | Code bug in implementation                    | Concrete finding (file + action) → `gem-implementer`; else Debugger → Implementer | - |
+| `regression`        | Previously working, now broken                | Concrete finding → `gem-implementer`; else Debugger (bisect) → Implementer | - |
+| `new_failure`       | New code, new failure                         | Concrete finding → `gem-implementer`; else Debugger → Implementer | - |
 | `needs_replan`      | Scope wrong, deps missed, architecture change | Planner (bounded replan)         | 2 replans   |
 | `flaky`             | Intermittent, non-deterministic               | Owning specialist re-runs once   | 1 re-run    |
 | `platform_specific` | Works on one platform, fails on another       | Specialist verifies criteria     | -           |
@@ -51,13 +51,13 @@ flowchart TD
     B -->|Human Needed| M[escalate]
 
     C --> N[Retry Same Task + Evidence]
-    E --> O[Debugger → Implementer]
+    E --> O[Implementer direct (evidence + suspected file)]
     F --> P[Debugger Bisect → Implementer]
     G --> O
     H --> Q[Planner: Bounded Replan]
     I --> R[Specialist Re-runs Once]
     J --> S[Specialist Verifies Criteria]
-    K --> O
+    K --> X[Debugger → Implementer]
     L --> T[Escalate to User]
     M --> T
 ```
@@ -88,7 +88,7 @@ task_definition:
 
 ### `fixable` / `regression` / `new_failure` - Code Bugs
 
-**Route**: Debugger → Implementer (always in sequence)
+**Route**: concrete `code`/`integration` findings (`file` + `action`) -> `gem-implementer` directly (gem-debugger fast-skip when `failure_context` already carries reproducer + suspected file); `gem-debugger` → `gem-implementer` only for unexplained runtime/test failures.
 
 #### Debugger (`gem-debugger`)
 
@@ -373,7 +373,7 @@ failure_evidence:
 ## Key Rules
 
 1. **No blind retries** - Every retry has classification + evidence
-2. **Debugger before Implementer** - Root cause first, then fix
+2. **Concrete findings first** - `file` + `action` route straight to Implementer; Debugger before Implementer only when root cause/evidence is missing
 3. **Bounded replans** - Max 2, immutable baseline, measurable progress
 4. **Flaky = one re-run** - Not infinite retries
 5. **Platform-specific = verify criteria** - Not "works on my machine"

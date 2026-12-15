@@ -249,13 +249,15 @@ Agents return **minimal, role-specific schemas**:
 | **No empty fields**       | Omit optional fields entirely                      |
 | **Evidence by reference** | Return artifact paths, not content                 |
 | **No universal `learn`**  | Learnings handled by Orchestrator post-success     |
+| **Informational only**    | Minimal output is informational: it creates no extra work and omits no required completion reporting |
 
 ### Example: Implementer Output
 
 ```yaml
 # Minimal - only what Orchestrator needs
 status: "completed"
-failure_classification: null
+# failure_type / failure_excerpt / complexity: only when applicable
+# (failure_excerpt: <=10-line stack trace/reproducer excerpt on failure)
 handoff:
   implemented_files:
     - "src/api/users/search.ts"
@@ -336,8 +338,7 @@ On completion, `docs/plan/{plan_id}/` contains:
 
 ```
 docs/plan/20261121-user-search-api/
-├── plan.yaml              # Immutable baseline
-├── status.yaml            # Final state: all completed
+├── plan.yaml              # Single authoritative record - baseline objective/criteria immutable; mutable execution state + gates persisted under gates.*
 ├── wave-1/
 │   └── research-api-patterns/
 │       ├── output.md
@@ -383,7 +384,7 @@ docs/plan/20261121-user-search-api/
 3. **Promote after final success only** - Confidence ≥ 0.95, stable, reusable
 4. **Three memory tiers** - Repo/Session/Global with different persistence
 5. **Skills from patterns, not findings** - Workflow patterns → SKILL.md
-6. **Plan artifacts immutable** - `plan.yaml` never modified after creation
+6. **Baseline immutable, state persisted** - baseline objective/criteria never change; `plan.yaml` is the single authoritative record (mutable execution state + gates persisted under `gates.*`)
 7. **Structured status always** - Even for fast path, use standard format
 
 ---

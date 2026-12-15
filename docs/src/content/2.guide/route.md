@@ -37,13 +37,13 @@ For `new_task` or valid `extend`, the Orchestrator checks **all** criteria:
 | Criterion                     | Check                                         | Why It Matters           |
 | ----------------------------- | --------------------------------------------- | ------------------------ |
 | **Single owner**              | One narrowest specialist completes end-to-end | No coordination overhead |
-| **Bounded scope**             | One domain/file area                          | Predictable context      |
+| **Bounded scope**             | <=4 coupled files in one feature area         | Predictable context      |
 | **Clear acceptance criteria** | Explicit or trivially inferable               | No investigation needed  |
-| **No high-risk signals**      | Zero matches from Phase 0                     | No review gates needed   |
+| **No critic signals**         | Zero `critic_signals` from Phase 0            | No critic-risk plan gates needed |
 
 **If ALL true** → Fast path: delegate directly to specialist, skip Planner & Reviewer (for fast-path `debug`, route straight to `gem-implementer` when supplied evidence already pinpoints target and fix; use `gem-debugger` -> `gem-implementer` only when root cause is unknown).
 
-**If ANY false** → Full plan: Phase 2 (Planner) with persistent `plan.yaml`.
+**If ANY false** → Phase 2: `TRIVIAL`/`LOW` delegate directly to `gem-implementer` (no `plan.yaml`, no Planner, no Reviewer); `MEDIUM`/`HIGH` go through Planner with persistent `plan.yaml`.
 
 :::tip[FAST PATH = NO PLANNER, NO REVIEWER]
 Direct delegation to specialist. Saves 2+ agent calls and review gates.

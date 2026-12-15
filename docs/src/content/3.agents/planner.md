@@ -37,6 +37,8 @@ planning_context:
 
 ## Output: Wave Plan
 
+> Minimal output is informational only: agents return only the required minimal output; this adds no work and omits no required completion reporting.
+
 ```yaml
 plan_id: "20261121-user-search-api"
 objective: "..."

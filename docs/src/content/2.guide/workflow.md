@@ -109,9 +109,9 @@ flowchart LR
 **Fast Path eligibility (all required):**
 
 - Single owner: one specialist completes end-to-end
-- Bounded scope: one domain/file area
+- Bounded scope: <=4 coupled files in one feature area
 - Clear acceptance criteria
-- No high-risk signals
+- No critic signals (`architecture`, `breaking_change`, `cross_domain_impact`)
 
 ---
 

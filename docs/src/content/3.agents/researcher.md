@@ -49,6 +49,8 @@ acceptance_criteria: ["Document REST patterns", "Find pagination helper"]
 
 ## Output
 
+> Minimal output is informational only: agents return only the required minimal output; this adds no work and omits no required completion reporting.
+
 - Standalone: `next_action`, `findings` (finding, confidence, evidence), `stable_findings` (≥0.95)
 - In wave: `handoff` with `shared_context`, `patterns`, `files`
 

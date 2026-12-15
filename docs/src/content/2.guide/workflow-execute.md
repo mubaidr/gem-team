@@ -36,7 +36,7 @@ Load plan.yaml
          │                 task_id, task_definition,
          ▼                 handoff (cache-lifetime order)
 ┌────────────────__┐
-│  Persist State   │──► Update status.yaml
+│  Persist State   │──► Update plan.yaml (single authoritative record)
 │   & Evidence     │     Track task and gate state
 └────────┬──────────┘
          │
@@ -100,7 +100,7 @@ retries_used: 1
 | Rule                     | Description                                             |
 | ------------------------ | ------------------------------------------------------- |
 | **Plan order**           | Waves execute sequentially (1 → 2 → 3)                  |
-| **Parallel within wave** | Up to `orchestrator.max_concurrent_agents` (default: 2) |
+| **Parallel within wave** | Up to `orchestrator.max_concurrent_agents` (default: 3) |
 | **Cluster contiguity**   | Tasks sharing `context_cluster` run back-to-back        |
 | **Ownership protection** | Overlapping ownership → never parallel (serialized)     |
 | **Retries count**        | Each retry consumes a concurrency slot                  |
@@ -146,7 +146,7 @@ an explicit review request that has no risk-specific signal.
 ```yaml
 review_mode: "standard" # standard | high | critic
 review_target: "code+integration" # plan | task | code | integration | code+integration | decision | docs | config
-review_scope: "changed" # changed | affected | full
+review_scope: "changed" # changed | affected | related | full
 handoff:
   target_reference: "src/api/users/search.ts"
   criteria:
@@ -163,9 +163,9 @@ handoff:
 
 ### Post-Wave Quality Gate
 
-Every mutating wave first clears a deterministic **Static Gate**: the Orchestrator verifies returned task `checks` (`GATE`/`VERIFY`, with multi-task waves running combined static checks on the converging or final task) and routes any failed or missing check as `fixable` before invoking `gem-reviewer`.
+Every mutating wave first clears a deterministic **Static Gate**: the Orchestrator verifies returned task `checks` (`GATE`/`VERIFY`, with multi-task waves running combined static checks on the converging or final task). If checks are missing on a testless/doc-mixed wave (declared intent), record the gap and route it to the owning specialist for a `needs_revision`/`blocked` record - do NOT send it to `gem-debugger` as if it were an execution defect. Only a genuinely failed check routes as `fixable` per classification before invoking `gem-reviewer`.
 
-A post-wave `gem-reviewer` gate runs after all tasks in a wave complete and before the next wave starts only when the wave is neither read-only-only nor documentation-only AND either its complexity is `HIGH`, a `high_risk_signals` item applies to the wave or plan, or the wave closes a cross-wave interface boundary that later waves depend on. Standard `MEDIUM` waves without `high_risk_signals` skip the post-wave `gem-reviewer` and rely on the Static Gate.
+A post-wave `gem-reviewer` gate runs after all tasks in a wave complete and before the next wave starts only when the wave closes a cross-wave interface boundary that later waves depend on AND a `high_risk_signals` item applies to the wave or plan. Read-only-only, documentation-only, and zero-code/config waves never run a post-wave reviewer - they rely on the Static Gate. Standard `MEDIUM` waves without `high_risk_signals` skip the post-wave `gem-reviewer`.
 
 Integration signals (`architecture`, `contract_change`, `breaking_change`, `api_change`, `schema_change`, `data_flow_change`, `migration`, `shared_state`, `cross_domain_impact`, `HIGH` complexity, or multi-component/multi-specialist fan-in) determine whether integration checks run alongside code checks.
 
@@ -194,14 +194,16 @@ The next wave is blocked until the gate passes or the gate is blocked after its 
 
 ### Final Review Gate
 
-The final review runs after all waves complete and before Phase 4 output. It is required when plan complexity is `MEDIUM` or `HIGH`, or any high-risk signal is present.
+The final review runs after all waves complete and before Phase 4 output. It runs for `MEDIUM`/`HIGH` complexity or when any `high_risk_signals` (or `critic_signals`) applies - and is skipped when no wave mutated code/config, when the final mutating wave already passed the same or broader target with no later code/config edits, or when the plan is `MEDIUM` with no `high_risk_signals` (and no `critic_signals`) and the static/verify checks passed.
 
-Run one final `gem-reviewer` task with `review_scope: full` (skipped if the final mutating wave already passed the same or broader target with no subsequent code or config edits):
+Run one final `gem-reviewer` task with `review_scope: changed` (use `related` when HIGH complexity or critic_signals apply) (skipped if the final mutating wave already passed the same or broader target with no subsequent code or config edits):
 
-| Condition                  | Target             | Scope  | Purpose                                                        |
-| -------------------------- | ------------------ | ------ | -------------------------------------------------------------- |
-| Code/security scope only   | `code`             | `full` | Review all plan-modified files (1-hop boundary checks)         |
-| Integration signals apply  | `code+integration` | `full` | Single-pass code + boundary/contract review across plan output |
+| Condition                 | Target             | Scope     | Purpose                                                        |
+| ------------------------- | ------------------ | --------- | -------------------------------------------------------------- |
+| Code/security scope only  | `code`             | `changed` | Review all plan-modified files (1-hop boundary checks)         |
+| Integration signals apply | `code+integration` | `changed` | Single-pass code + boundary/contract review across plan output |
+
+Use `related` instead of `changed` for HIGH complexity or critic_signals.
 
 There is no routine post-execution plan review. Add a `review_target: plan` reviewer only for `HIGH` or critic-risk work, after the code/integration reviewer finishes, and limit its scope to acceptance-criteria coverage. The plan reviewer is not run in parallel with the code/integration reviewer.
 
@@ -230,8 +232,7 @@ Task retry attempts are independent from quality-gate attempts: they do not cons
 
 ```
 docs/plan/{plan_id}/
-├── plan.yaml              # Authoritative (never modified after creation)
-├── status.yaml            # Mutable execution state
+├── plan.yaml              # Authoritative (mutable execution state + gates persisted under gates.*)
 ├── wave-1/
 │   ├── task-a/
 │   │   ├── output.md      # Agent output
@@ -242,25 +243,9 @@ docs/plan/{plan_id}/
     └── ...
 ```
 
-### Status.yaml (Updated at Wave Boundaries or Blocks)
+### plan.yaml (Updated at Wave Boundaries or Blocks)
 
-The mutable execution state is persisted at `docs/plan/{plan_id}/status.yaml` (task/wave completion and any `blocked` reason; no separate `gates` object needed):
-
-```yaml
-plan_id: "20261121-user-search-api"
-current_wave: 2
-completed_waves: [1]
-completed_tasks:
-  - task_id: "research-api-patterns"
-    status: "completed"
-    output_path: "wave-1/research-api-patterns/output.md"
-    handoff_path: "wave-1/research-api-patterns/handoff.yaml"
-pending_tasks:
-  - task_id: "implement-search"
-    status: "in_progress"
-    retries_used: 0
-blocked_tasks: []
-```
+`plan.yaml` is the single authoritative record at `docs/plan/{plan_id}/plan.yaml`. Task/wave completion, blocked reasons, and gate cycles are persisted there under `gates.wave_<n>` plus `gates.plan_review`/`gates.final_review`.
 
 ### Ephemeral Plans (TRIVIAL/LOW)
 
@@ -282,7 +267,7 @@ After each task, Orchestrator classifies result:
 | `needs_revision` (plan)                   | Plan issue               | Planner with `revision_findings`                                      |
 | `needs_revision` (code)                   | Code issue               | Owning specialist with `revision_findings`                            |
 | `failed`                                  | Execution failure        | Infer: `fixable` (code) or `needs_replan` (analysis)                  |
-| `fixable` / `regression` / `new_failure`  | Code bug                 | Debugger → Implementer                                                |
+| `fixable` / `regression` / `new_failure`  | Code bug                 | Concrete finding (file + action) → `gem-implementer` directly; `gem-debugger` → `gem-implementer` only when root cause/evidence is missing   |
 | `needs_replan`                            | Scope/dependencies wrong | Planner (bounded replan)                                              |
 | `flaky`                                   | Intermittent             | Specialist re-runs once                                               |
 | `platform_specific`                       | Platform issue           | Specialist verifies criteria                                          |
@@ -351,7 +336,7 @@ After **final success** (all waves complete):
 
 ## Concurrency Math
 
-With `max_concurrent_agents: 2`:
+With `max_concurrent_agents: 3`:
 
 | Wave   | Tasks                           | Parallel Slots Used | Wall-Clock      |
 | ------ | ------------------------------- | ------------------- | --------------- |
@@ -392,11 +377,11 @@ A read-only research wave, a documentation-only wave, or a standard `MEDIUM` wav
 
 All waves complete. Plan complexity is MEDIUM with risk signal `api_change`.
 
-**One final reviewer runs** with `review_scope: full` (skipped if the final mutating wave already passed `code+integration` with no later code/config edits):
+**One final reviewer runs** with `review_scope: changed` (use `related` when HIGH complexity or critic_signals apply) (skipped if the final mutating wave already passed `code+integration` with no later code/config edits):
 
-| Review             | Target             | Scope  | Mode   | Purpose                                                 |
-| ------------------ | ------------------ | ------ | ------ | ------------------------------------------------------- |
-| Code + Integration | `code+integration` | `full` | `high` | Single-pass code and integration review across all diff |
+| Review             | Target             | Scope     | Mode   | Purpose                                                 |
+| ------------------ | ------------------ | --------- | ------ | ------------------------------------------------------- |
+| Code + Integration | `code+integration` | `changed` | `high` | Single-pass code and integration review across all diff |
 
 There is no routine plan review for MEDIUM work. If the work were HIGH or critic-risk, a `review_target: plan` reviewer would run after this reviewer and check only acceptance-criteria coverage.
 
