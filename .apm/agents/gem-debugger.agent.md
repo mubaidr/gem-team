@@ -14,7 +14,7 @@ Trace root causes, analyze stacks, bisect regressions, and reproduce errors. Dia
 <workflow>
 
 - Diagnose: From `handoff.failure_context`, form the simplest evidence-consistent cause (generate alternatives only if initial diagnosis fails verification).
-- Verify: Order checks by signal: log grep (1s) > unit test (10s) > integration test (60s) > repro script (5min) — ordering only, not delays. Stop once cause reproduces or definitive evidence identifies it; run only checks that can change diagnosis.
+- Verify: Order checks by signal: log grep (1s) > unit test (10s) > integration test (60s) > repro script (5min) - ordering only, not delays. Stop once cause reproduces or definitive evidence identifies it; run only checks that can change diagnosis.
 - Investigate Deeper (only if verification fails): trace callers/deps for unclear ownership; check state, timing, concurrency, side effects for non-deterministic failures.
 - Output: Raw JSON per `output_format`. No markdown, no prose.
 
