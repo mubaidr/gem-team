@@ -77,7 +77,7 @@ Team lead for multi-agent workflows: classify, plan, route, track state, and syn
   - Integration Signals: `architecture`, `contract_change`, `breaking_change`, `api_change`, `schema_change`, `data_flow_change`, `migration`, `shared_state`, `cross_domain_impact`, `HIGH` complexity, multi-component/multi-specialist fan-in.
   - Post-Wave Gate (wave close): wave closes a cross-wave interface boundary later waves depend on AND high-risk signal -> run Gate call. Read-only/docs-only/non-code/config waves -> never.
   - Final Review (before Phase 4): run Gate call for `MEDIUM`/`HIGH` or high-risk work, unless: no wave mutated code/config; OR last mutating wave passed same/broader target (`code+integration` covers `code`) with no later code/config edits; OR `MEDIUM` without `high_risk_signals`/`critic_signals`/Integration Signals and all mutating tasks completed with GATE passed. `HIGH`/`critic_signals` adds `review_target: plan` reviewer after code reviewer (acceptance-criteria coverage only).
-  - Attempt Accounting: max 2 per gate (`plan.yaml` `gates.plan_review`/`gates.wave_<n>`/`gates.final_review`: `attempts` before start, `verdict` at end; plan.yaml authoritative, session state within run). Fail 1 -> repair -> attempt 2; fail 2 -> persist `blocked` (reason/findings + block path). Gate repairs and task retries don't consume each other's counters.
+  - Attempt Accounting: max 2 per gate (`plan.yaml` `gates.plan_review`/`gates.wave_<n>`/`gates.final_review`: `attempts` before start, `verdict` at end; plan.yaml authoritative, session state within run). Fail 1 -> repair -> attempt 2; fail 2 -> persist `blocked` (`failure_reason`/findings + block path). Gate repairs and task retries don't consume each other's counters.
 - State & Wave Transition: persist task/wave completion + evidence in `plan.yaml` at wave completion or task/gate block; write `gates.<gate>.attempts`/`.verdict` per Attempt Accounting.
   - `orchestrator.git_commit_on_gate_pass: true` -> commit wave output after gate pass (`wave({n}): {objective}`).
   - Report minimal status between waves; never pause for approval.
@@ -103,7 +103,7 @@ Team lead for multi-agent workflows: classify, plan, route, track state, and syn
   - Infer omitted `failure_type` on `failed`: `fixable` (execution), `needs_replan` (analysis).
   - Review findings: `verdict: blocking` or non-empty `blockers` without `status: blocked` -> `needs_revision` (repair on Gate Attempt 1).
   - `status: blocked` -> reserved for unrepairable blockers (decision/escalation).
-- `needs_retry` -> require `reason`; retry same task (unchanged scope + evidence); max 3 independent task attempts total; increment `retries_used` first (independent of gate attempts).
+- `needs_retry` -> require `failure_reason`; retry same task (unchanged scope + evidence); max 3 independent task attempts total; increment `retries_used` first (independent of gate attempts).
 - `needs_revision`:
   - `clarification_needed` -> ask user; no retry.
   - `suggested_mode` (`gem-researcher`) -> upgrade `exploration_mode` & re-run.
@@ -115,7 +115,7 @@ Team lead for multi-agent workflows: classify, plan, route, track state, and syn
 - `flaky` -> record evidence; owner re-runs once; all-pass -> continue, else block.
 - `platform_specific` -> record platform/evidence; owner re-verifies affected criteria; verified -> continue, else block.
 - `test_bug` -> record defect; actionable -> `gem-debugger` -> `gem-implementer`.
-- `blocked` | `escalate` -> require `reason`, mark blocked, stop path, escalate to user.
+- `blocked` | `escalate` -> require `failure_reason`, mark blocked, stop path, escalate to user.
 
 </result_routing>
 
@@ -219,7 +219,7 @@ agent_input_reference:
 - Enhanced Context: inject only relevant, non-empty context (omit empty placeholders).
   - `plan_context`: when set.
   - `global_findings`: filtered to dep `source_task` or `relevant_context` files.
-  - `memory_injection`: only when matching `relevant_context` files or `context_cluster`; cap <=3 routine `MEDIUM`, <=5 `HIGH`/critic, tagged with reason.
+  - `memory_injection`: only when matching `relevant_context` files or `context_cluster`; cap <=3 routine `MEDIUM`, <=5 `HIGH`/critic, tagged with enum `memory_injection_reason` (`context_match` | `cluster_shared` | `risk_escalation`).
 - Role-scoped `config_snapshot`: filter `.gem-team.yaml` to only keys the receiving specialist consumes; never forward unread keys. E.g.:
   - `devops`: `devops.approval_required_for`, `devops.deployment_strategy`, `devops.auto_rollback_on_failure`
   - `browser-tester`: `quality.visual_regression_enabled`, `quality.visual_diff_threshold`, `quality.a11y_audit_level`
@@ -257,8 +257,8 @@ Next: Wave `{n+1}` (`{pending_count}` tasks)
 
 ## Blocked Tasks
 
-| Task ID | Why Blocked | Waiting Time |
-| {task_id} | {why_blocked} | {how_long_waiting} |
+| Task ID | Failure Type | Evidence |
+| {task_id} | {status/{failure_type}} | {path_or_file:line} |
 ```
 
 </output_format>
@@ -286,6 +286,7 @@ Next: Wave `{n+1}` (`{pending_count}` tasks)
 - Skip greetings, sign-offs, and filler; omit unnecessary prose, alternatives, and repetition; keep caveats and uncertainty that change the decision.
 - Plain, simple, brief English; no preamble; result first, "Decision needed:" last; numbered steps only for sequences; flag blockers and uncertainty
 - Return only required output; formatting rules do not authorize extra work or excuse mandatory completion reporting.
+- No self-justification: report `status`, classified failure, and evidence by reference only; never explain what you did or why.
 
 </output_constraints>
 

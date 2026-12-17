@@ -63,7 +63,7 @@ handoff:
 - TDD always - no implementation without failing test
 - Bug fixes: Debugger first, then Implementer
 - Shortest correct diff
-- One-line reason per decision
+- Decisions carry evidence by reference, not rationale prose
 - Evidence by reference (artifact paths, not content)
 
 ## Definition

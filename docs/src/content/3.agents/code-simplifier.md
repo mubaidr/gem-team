@@ -12,7 +12,7 @@ seo:
 
 ## Role
 
-Targeted refactoring with one-line reasons. No architecture redesign, no features, no speculative abstraction. Simplifies existing code while preserving behavior.
+Targeted refactoring with evidence by reference. No architecture redesign, no features, no speculative abstraction. Simplifies existing code while preserving behavior.
 
 ## When to Delegate
 
@@ -59,7 +59,6 @@ handoff:
   changes:
     - file: "search.ts"
       change: "Extracted validation"
-      reason: "Duplicate in 3 endpoints"
       complexity_before: 15
       complexity_after: 7
   test_results: "all_passed"
@@ -67,10 +66,9 @@ handoff:
 
 ## Key Rules
 
-- One-line reason per change (no buzzwords)
+- Evidence by reference, no rationale prose
 - Tests are the spec
 - Minimal diff
-- Evidence by reference
 
 ## Definition
 

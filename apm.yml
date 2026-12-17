@@ -13,8 +13,8 @@ dependencies:
   mcp: []
 scripts:
   check: >-
-    apm marketplace check && apm pack --check-versions --check-clean --dry-run
-    && apm audit --ci --no-policy
+    node scripts/check-output-contract.js && apm marketplace check && apm pack
+    --check-versions --check-clean --dry-run && apm audit --ci --no-policy
   pack: apm pack --check-versions --archive
 marketplace:
   owner:
