@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.159.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.158.0...gem-team-v1.159.0) (2026-12-17)
+
+
+### 🧹 Housekeeping
+
+* standardize output contracts across agents with failure_reason and self-justification constraints ([178304c](https://github.com/mubaidr/gem-team/commit/178304cbb00bda799c294daa10e006f2015547f3))
+
 ## [1.158.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.157.0...gem-team-v1.158.0) (2026-12-15)
 
 
