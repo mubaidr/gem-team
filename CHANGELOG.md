@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.160.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.159.0...gem-team-v1.160.0) (2026-12-19)
+
+
+### 🛠️ Bug Fixes
+
+* https://github.com/mubaidr/gem-team/issues/260 ([43f1fef](https://github.com/mubaidr/gem-team/commit/43f1fef0968e940948eaa03c89eaa2e08643bb01))
+
+
+### 🧹 Housekeeping
+
+* standardize async dispatch and session reuse across orchestrator workflows ([43f1fef](https://github.com/mubaidr/gem-team/commit/43f1fef0968e940948eaa03c89eaa2e08643bb01))
+
 ## [1.159.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.158.0...gem-team-v1.159.0) (2026-12-17)
 
 
