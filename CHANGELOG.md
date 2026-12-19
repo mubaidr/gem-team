@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.161.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.160.0...gem-team-v1.161.0) (2026-12-19)
+
+
+### 🧹 Housekeeping
+
+* harden tool and comment guidelines ([ac55498](https://github.com/mubaidr/gem-team/commit/ac5549888cd85c73694f666f6ebe352672f7d308))
+
 ## [1.160.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.159.0...gem-team-v1.160.0) (2026-12-19)
 
 
