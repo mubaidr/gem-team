@@ -170,7 +170,7 @@ Gem Team uses a structured workflow to turn AI coding into a reliable engineerin
 Gem Team installs a set of specialized agents that work together under the guidance of an Orchestrator. This team follows a disciplined workflow that includes planning, implementation, verification, and learning.
 
 - **Specialist Agents**: Dedicated agents for planning, research, implementation, review, and more.
-- **Orchestration**: One wave loop coordinates ordered work, parallel tasks, bounded retries, and final acceptance checks at every complexity level.
+- **Orchestration**: One wave loop coordinates ordered work, async subagent dispatches when supported (sync fallback), bounded retries, and final acceptance checks. Same-owner/scope refinements reuse child continuation handle (delta-only) to save context.
 - **Context Management**: Execution agents receive an authoritative `task_definition` with a nested `handoff`; constraints, evidence, and prior-wave outputs travel through it. Planner receives a bounded `planning_context`; reviewer uses a dedicated review `handoff`; every delegate receives only a role-scoped configuration snapshot.
 
 ### Agent Roles

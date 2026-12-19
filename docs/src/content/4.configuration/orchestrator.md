@@ -20,10 +20,10 @@ orchestrator:
 
 ## Settings
 
-| Setting                                | Type    | Default | Description                                     |
-| -------------------------------------- | ------- | ------- | ----------------------------------------------- |
-| `orchestrator.max_concurrent_agents`   | number  | `3`     | Maximum parallel agent executions per wave      |
-| `orchestrator.git_commit_on_gate_pass` | boolean | `false` | Auto-commit wave output when review gate passes |
+| Setting                                | Type    | Default | Description                                                               |
+| -------------------------------------- | ------- | ------- | ------------------------------------------------------------------------- |
+| `orchestrator.max_concurrent_agents`   | number  | `3`     | Maximum in-flight agent dispatches per wave (async when supported)        |
+| `orchestrator.git_commit_on_gate_pass` | boolean | `false` | Auto-commit wave output when review gate passes                          |
 
 ## Concurrency Guidelines
 
@@ -59,10 +59,11 @@ flowchart LR
 
 ## Key Rules
 
-1. **Max concurrency respected** - Never exceeds configured value
-2. **Retries count toward limit** - Each retry consumes a slot
-3. **Git commits are wave-level** - Not per-task
-4. **Failures don't commit** - Only gate passes trigger commits
+1. **Max in-flight** - Never exceeds configured value
+2. **Async by default** - Background dispatch when supported; sync fallback automatic
+3. **Retries count** - Retry/follow-up consumes a slot
+4. **Wave-level commits** - Not per-task
+5. **Gate-pass only** - Failed gates do not commit
 
 ## Related Pages
 

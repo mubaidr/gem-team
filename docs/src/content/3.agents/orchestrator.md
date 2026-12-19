@@ -38,6 +38,7 @@ Entry point for every task. Coordinates Phase 0-4 workflow. **Never executes spe
 
 - Evidence-only classification (Phase 0) - no repo inspection
 - Fast path when: single owner, <=4 coupled files in one feature area, clear criteria, no critic signals (`architecture`, `breaking_change`, `cross_domain_impact`). TRIVIAL/LOW not eligible for fast path delegate directly to `gem-implementer` (no `plan.yaml`, no Planner, no Reviewer); Planner is reserved for MEDIUM/HIGH
+- Async/background dispatch by default when supported (sync fallback); max in-flight = `max_concurrent_agents`. Same-owner/scope/target refinement, patch, or re-review follows up same child continuation handle (harness-returned, e.g. `sessionID`) with delta; else fresh dispatch.
 - Relational invariant fallbacks - infer intent, don't reject valid work
 - Failure classification routes to correct handler - concrete findings (file + action) go straight to the owning specialist; `gem-debugger` only when root cause/evidence is missing; Planner for scope issues; escalate at the end
 

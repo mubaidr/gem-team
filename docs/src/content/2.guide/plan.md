@@ -137,6 +137,7 @@ The Planner runs a **mechanical self-check** on every MEDIUM/HIGH plan:
 **Persistent failure** → `needs_revision` returned to Orchestrator.
 **Routine MEDIUM** passes on self-check alone.
 **HIGH / risky / explicit request / critic signals** → Still routes to Reviewer.
+**Revision path** → same planner handle for patch (delta: findings/changed fields); same reviewer handle for same-target re-review (delta: prior findings + changed fields/evidence); fresh dispatch only on missing handle or changed target/scope/criteria.
 
 ---
 
@@ -329,7 +330,7 @@ The Planner runs a **mechanical self-check** on every MEDIUM/HIGH plan:
 
 **Replan types:**
 
-- `needs_revision` → Revise plan/context (Planner or owning specialist)
+- `needs_revision` → Revise plan/context (owning specialist), prefer same-handle delta when owner/scope/target unchanged
 - `needs_retry` → Retry execution within cap (Orchestrator manages)
 
 ---

@@ -51,7 +51,7 @@ Load plan.yaml
 ```
 
 :::tip[WAVE BARRIERS]
-Each wave completes fully before the next starts. Within a wave, independent tasks run in parallel (up to `max_concurrent_agents`).
+Each wave completes before next. Within a wave, independent tasks dispatch async in parallel when supported (sync fallback), up to `max_concurrent_agents` in-flight. Close wave only after all dispatched tasks/gates resolve (completion signal, no polling).
 :::
 
 ---
@@ -97,13 +97,14 @@ retries_used: 1
 
 ## Scheduling Rules
 
-| Rule                     | Description                                             |
-| ------------------------ | ------------------------------------------------------- |
-| **Plan order**           | Waves execute sequentially (1 → 2 → 3)                  |
-| **Parallel within wave** | Up to `orchestrator.max_concurrent_agents` (default: 3) |
-| **Cluster contiguity**   | Tasks sharing `context_cluster` run back-to-back        |
-| **Ownership protection** | Overlapping ownership → never parallel (serialized)     |
-| **Retries count**        | Each retry consumes a concurrency slot                  |
+| Rule                     | Description                                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| **Plan order**           | Waves run sequentially (1 → 2 → 3)                                                                       |
+| **Parallel within wave** | Up to `orchestrator.max_concurrent_agents` in-flight (async when supported)                              |
+| **Cluster contiguity**   | Same `context_cluster` runs back-to-back                                                                 |
+| **Ownership protection** | Overlapping ownership -> never parallel                                                                  |
+| **Retries count**        | Retry/follow-up consumes in-flight slot                                                                  |
+| **Handle reuse**         | Same owner+scope/target retry/refinement/re-review -> same child handle (e.g. `sessionID`) + delta; else fresh dispatch |
 
 ---
 

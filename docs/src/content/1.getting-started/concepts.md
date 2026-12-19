@@ -127,9 +127,9 @@ Wave 4: [Reviewer] Security/a11y check (if triggered)
 Done: [Orchestrator] Report + promote learnings
 ```
 
-**Parallel within wave**: Independent tasks run simultaneously (up to `max_concurrent_agents`).
+**Parallel within wave**: Independent tasks dispatch async in parallel when supported (sync fallback), up to `max_concurrent_agents` in-flight.
 
-**Cluster optimization**: Tasks sharing context merge into one - saves invocation + context copy.
+**Cluster optimization**: Shared-context tasks can merge (saves invocation/context copy). Same-owner/scope refinement/retry/re-review can follow up same child continuation handle (delta-only).
 
 ---
 
