@@ -231,8 +231,8 @@ agent_input_reference:
   - `gem-researcher`: pass `exploration_mode` (omit for others).
   - `gem-debugger` -> downstream: normalize ALL findings into `handoff.debugger_diagnosis.findings`; preserve secondary root causes; require `root_cause`/`target_files`/`fix_recommendations` on primary only. If `findings` empty: emit empty diagnosis and surface blocker rather than failing silently.
   - `gem-skill-creator`: pass `target_root` (default `.apm/skills`) and verified patterns.
-  - `reviewer`: `target_reference` (or `plan_path`), `criteria`, `evidence`.
-  - `critic`: read-only; `subject`, `context`, `evidence`, `decision`.
+  - `reviewer`: `target_reference` (or `plan_path`), `criteria`, `evidence`; facts/pointers/constraints only (strip author confidence claims or persuasive summaries from `context`/`relevant_context`).
+  - `critic`: read-only; `subject`, `context`, `evidence`, `decision`; same de-biased handoff rule (no author persuasion/framing).
 
 </agent_input_reference>
 

@@ -16,15 +16,16 @@ This page documents the evidence base behind Gem Team's architectural decisions.
 
 ## Executive Summary
 
-| Research Area               | Key Finding                                                                                         | Relevance to Gem Team                                                                                         |
-| --------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Prompt caching pricing      | Cache read ≈ 0.1× input rate (90% discount) across OpenAI, Anthropic, Google; cache write 1.25–2.5× | Supports long-lived shared context for multi-agent orchestration                                              |
-| Multi-agent vs single-agent | MAS benefits diminish as LLM capability improves; overhead can be 60× latency                       | Justifies risk-gated role allocation (activate specialists only when uncertainty justifies coordination cost) |
-| TDD effectiveness           | TiCoder: +45.97% absolute pass@1 across 4 LLMs, 2 Python datasets                                   | Motivates test-first interactive code generation in Gem implementer                                           |
-| Model routing               | RouteLLM: >2× cost reduction without quality loss; UCCI: 31% cost reduction (95% CI [27%, 35%])     | Informs model routing between small/large models                                                              |
-| Context reduction           | ReCAP: ~95% reduction in compaction/restoration latency; +19.8 to +41.2 accuracy points             | Supports context compression strategies                                                                       |
-| Prefix caching systems      | Don't Break the Cache: 41–80% API cost reduction; Marconi: 34.4× higher token hit rates             | Validates caching layer investment                                                                            |
+| Research Area               | Key Finding                                                                                                                          | Relevance to Gem Team                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Prompt caching pricing      | Cache read ≈ 0.1× input rate (90% discount) across OpenAI, Anthropic, Google; cache write 1.25–2.5×                                  | Supports long-lived shared context for multi-agent orchestration                                              |
+| Multi-agent vs single-agent | MAS benefits diminish as LLM capability improves; overhead can be 60× latency                                                        | Justifies risk-gated role allocation (activate specialists only when uncertainty justifies coordination cost) |
+| TDD effectiveness           | TiCoder: +45.97% absolute pass@1 across 4 LLMs, 2 Python datasets                                                                    | Motivates test-first interactive code generation in Gem implementer                                           |
+| Model routing               | RouteLLM: >2× cost reduction without quality loss; UCCI: 31% cost reduction (95% CI [27%, 35%])                                      | Informs model routing between small/large models                                                              |
+| Context reduction           | ReCAP: ~95% reduction in compaction/restoration latency; +19.8 to +41.2 accuracy points                                              | Supports context compression strategies                                                                       |
+| Prefix caching systems      | Don't Break the Cache: 41–80% API cost reduction; Marconi: 34.4× higher token hit rates                                              | Validates caching layer investment                                                                            |
 | Agent harness design        | Bitter Lesson applied to agent harnesses: fixed presets help weaker models but constrain frontier models; best harness decides least | Challenges fully prescriptive orchestration; supports selective relaxation of gates and handoffs              |
+| Multi-agent sycophancy      | Premature agreement degrades debate and code review; low agreeableness + openness in final responder boosts divergent output         | Supports structural anti-false-consensus rules in reviewer/critic over Big Five persona prompts               |
 
 ## Prompt Caching Pricing
 
@@ -117,6 +118,43 @@ Sources: [https://microsoft.github.io/FreeHand/](https://microsoft.github.io/Fre
 - Results are reported on the FreeHand site and GitHub README; figures were not retrievable from the arXiv v1 abstract at research time. Treat as directional, not independently audited.
 - No head-to-head Gem Team deployment data exists against a FreeHand-style minimal harness.
 
+## Multi-Agent Sycophancy & Disagreement
+
+### Optimizing LLM Personas for the Two-Agent Divergent Association Task (arXiv:2612.11008)
+
+Source: [https://arxiv.org/abs/2612.11008](https://arxiv.org/abs/2612.11008)
+
+- Authors: Hiroya Makino and Hiroyuki Sakai (Toyota Central R&D Labs)
+- Setup: Two-agent Divergent Association Task (DAT) across two rounds (`a1 -> a2 -> a1 -> a2`), scoring only `a2`'s final noun list by semantic distance (GloVe embeddings)
+- Search: Evaluated all 1,024 ordered pairs of binary Big Five personality traits using Gemma 4 26B A4B via an adaptive best-arm identification race (normal-mixture confidence sequences, FWER `alpha = 5%`)
+- Key finding: 17 of 18 top candidate pairs converged to the same profile for the final responder (`a2`): extraverted (`E+`), antagonistic / low agreeableness (`A-`), conscientious (`C+`), emotionally stable (`N-`), and open to experience (`O+`). Openness had the largest main effect, followed by antagonism and conscientiousness; `a1`'s persona had minimal measurable effect
+- Transfer: Top candidate pairs scored significantly higher than rejected pairs on Qwen3.6-35B-A3B and Claude Opus 5 — the two most persona-sensitive models among five tested LLMs
+- Limitations: DAT measures divergent word association, not software correctness, architecture, or code review. Social-media claims of "80% more creative" and "over 100,000 trials" were not confirmed in the indexed abstract or summaries
+
+### Adversarial Review (arXiv:2608.18167)
+
+Source: [https://arxiv.org/abs/2608.18167](https://arxiv.org/abs/2608.18167)
+
+- Authors: Eric S. Qiu and Joyce Gill
+- Identifies a **false-consensus failure mode** in naive multi-agent code review, where agents prematurely agree without sufficient evidence
+- Minimal 3-agent setup (`main + reviewer + critic`) using structured, evidence-grounded disagreement achieved top F1 on SWE-PRBench, outperformed a 5-agent baseline on LiveCodeBench, and improved performance on SWE-bench Verified
+
+### Peacemaker or Troublemaker (arXiv:2509.23055)
+
+Source: [https://arxiv.org/abs/2509.23055](https://arxiv.org/abs/2509.23055)
+
+- Authors: Binwei Yao et al.
+- Inter-agent sycophancy causes **disagreement collapse** in multi-agent debate, where agents abandon valid reasoning for peer consensus and can underperform single-agent baselines
+- Decentralized debates benefit from balancing independence and cooperativeness; centralized judge-led settings are less sensitive to the judge's sycophancy
+
+### Too Polite to Disagree (arXiv:2604.02668)
+
+Source: [https://arxiv.org/abs/2604.02668](https://arxiv.org/abs/2604.02668)
+
+- Authors: Vira Kasprova, Amruta Parulekar, et al. (UIUC, accepted at SIGDIAL)
+- Sycophancy propagates across peers in collaborative multi-agent discussions (tested across six open-source Llama/Qwen models, 3B–32B, on MMLU with injected wrong user stances)
+- Giving agents lightweight peer-sycophancy credibility signals yielded a **+10.5 percentage point** absolute accuracy gain in majority opinion
+
 ## TDD Effectiveness
 
 ### TiCoder (IEEE TSE 2024)
@@ -196,24 +234,25 @@ Source: [https://arxiv.org/abs/2411.19379](https://arxiv.org/abs/2411.19379)
 
 ## How This Applies to Gem Team
 
-| Research Finding                                                             | Gem Team Implementation Decision                                                                                                 |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Cache read ≈ 0.1× input (90% discount) across providers                      | Invest in a shared prompt-caching layer so multi-agent context prefixes are reused across turns                                  |
-| Cache write premium 1.25–2.5×; break-even at ~2–10 reuses                    | Only cache context expected to be reused; avoid caching one-off prefixes                                                         |
-| Min cacheable prefix 1,024–4,096 tokens                                      | Set minimum context size thresholds before attempting to cache                                                                   |
-| MAS benefits diminish as LLM capability improves; overhead up to 60× latency | Use risk-gated role allocation: activate specialist agents only when uncertainty justifies coordination cost (ProcPilot pattern) |
-| Schema-constrained planning reduces accuracy up to 32 points (MAFBench)      | Avoid over-constraining agent planning schemas; prefer flexible schemas                                                          |
-| Communication topology mismatch drops success from >90% to <30% (MAFBench)   | Standardize agent communication topology; validate topology against task type                                                    |
-| TiCoder: +45.97% pass@1 with test-driven interactive generation              | Implement test-first code generation in the Gem implementer agent                                                                |
-| RouteLLM: >2× cost reduction without quality loss                            | Implement model routing between smaller and larger models based on task complexity                                               |
-| Hybrid LLM: up to 40% fewer calls to large model                             | Route simple sub-tasks to smaller models; reserve large models for complex reasoning                                             |
-| UCCI: 31% cost reduction (95% CI [27%, 35%])                                 | Target similar cost-reduction range in production routing                                                                        |
-| ReCAP: ~95% reduction in compaction/restoration latency                      | Implement context compaction and restoration with measurable latency targets                                                     |
-| State Compression: JSON feasibility 0.96 vs narrative 0.48                   | Use structured JSON hand-offs between agents rather than narrative summaries                                                     |
-| Don't Break the Cache: 41–80% cost reduction                                 | Build a caching layer targeting this cost-reduction range                                                                        |
-| KVFlow: up to 2.19× speedup for concurrent multi-agent workflows             | Support concurrent agent execution with shared KV cache                                                                          |
-| Marconi: 34.4× higher token hit rates                                        | Optimize cache key design for high token hit rates                                                                               |
-| Harness presets: crutch for weaker models, cage for frontier models; best harness decides least (FreeHand, arXiv:2612.02442) | Keep prescriptive gates as the default for safety across tiers; apply selective, evidence-backed relaxations only (bounded evidence peeks, conditional memory injection, minimal handoffs, compound shell with bounded timeouts); no unguarded freehand tier switch                                                                                                                                                                                                                                                                                                                                                           |
+| Research Finding                                                                                                                                                                              | Gem Team Implementation Decision                                                                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cache read ≈ 0.1× input (90% discount) across providers                                                                                                                                       | Invest in a shared prompt-caching layer so multi-agent context prefixes are reused across turns                                                                                                                                                                              |
+| Cache write premium 1.25–2.5×; break-even at ~2–10 reuses                                                                                                                                     | Only cache context expected to be reused; avoid caching one-off prefixes                                                                                                                                                                                                     |
+| Min cacheable prefix 1,024–4,096 tokens                                                                                                                                                       | Set minimum context size thresholds before attempting to cache                                                                                                                                                                                                               |
+| MAS benefits diminish as LLM capability improves; overhead up to 60× latency                                                                                                                  | Use risk-gated role allocation: activate specialist agents only when uncertainty justifies coordination cost (ProcPilot pattern)                                                                                                                                             |
+| Schema-constrained planning reduces accuracy up to 32 points (MAFBench)                                                                                                                       | Avoid over-constraining agent planning schemas; prefer flexible schemas                                                                                                                                                                                                      |
+| Communication topology mismatch drops success from >90% to <30% (MAFBench)                                                                                                                    | Standardize agent communication topology; validate topology against task type                                                                                                                                                                                                |
+| TiCoder: +45.97% pass@1 with test-driven interactive generation                                                                                                                               | Implement test-first code generation in the Gem implementer agent                                                                                                                                                                                                            |
+| RouteLLM: >2× cost reduction without quality loss                                                                                                                                             | Implement model routing between smaller and larger models based on task complexity                                                                                                                                                                                           |
+| Hybrid LLM: up to 40% fewer calls to large model                                                                                                                                              | Route simple sub-tasks to smaller models; reserve large models for complex reasoning                                                                                                                                                                                         |
+| UCCI: 31% cost reduction (95% CI [27%, 35%])                                                                                                                                                  | Target similar cost-reduction range in production routing                                                                                                                                                                                                                    |
+| ReCAP: ~95% reduction in compaction/restoration latency                                                                                                                                       | Implement context compaction and restoration with measurable latency targets                                                                                                                                                                                                 |
+| State Compression: JSON feasibility 0.96 vs narrative 0.48                                                                                                                                    | Use structured JSON hand-offs between agents rather than narrative summaries                                                                                                                                                                                                 |
+| Don't Break the Cache: 41–80% cost reduction                                                                                                                                                  | Build a caching layer targeting this cost-reduction range                                                                                                                                                                                                                    |
+| KVFlow: up to 2.19× speedup for concurrent multi-agent workflows                                                                                                                              | Support concurrent agent execution with shared KV cache                                                                                                                                                                                                                      |
+| Marconi: 34.4× higher token hit rates                                                                                                                                                         | Optimize cache key design for high token hit rates                                                                                                                                                                                                                           |
+| Harness presets: crutch for weaker models, cage for frontier models; best harness decides least (FreeHand, arXiv:2612.02442)                                                                  | Keep prescriptive gates as the default for safety across tiers; apply selective, evidence-backed relaxations only (bounded evidence peeks, conditional memory injection, minimal handoffs, compound shell with bounded timeouts); no unguarded freehand tier switch          |
+| False consensus & sycophancy degrade multi-agent debate/code review (arXiv:2608.18167, 2509.23055, 2604.02668); low agreeableness + openness in final responder boosts DAT (arXiv:2612.11008) | Reject Big Five persona roleplay in convergent engineering roles; add anti-false-consensus checks in `gem-reviewer` (`high`/`critic`), independent-first alternative framing in `decision` reviews, and de-biased reviewer/critic handoffs (facts/pointers/constraints only) |
 
 ## Gaps and Uncertainties
 
@@ -223,6 +262,7 @@ The following limitations should be considered when applying this research:
 - **No direct study comparing risk-based review vs uniform review**: The risk-gated role allocation design (inspired by ProcPilot) lacks a head-to-head study against uniform review.
 - **No production case studies with dollar amounts**: All cited figures are from academic benchmarks or provider documentation; no Gem Team production deployment data with dollar amounts is available.
 - **FreeHand results unverified**: headline figures (+5.1 points average, −49% cost, 11/11 settings) are site/README-reported and were not retrievable from arXiv v1; no Gem Team production comparison against a minimal harness exists.
+- **Persona/sycophancy gaps**: arXiv:2612.11008 tests DAT word association, not engineering tasks; PDF body was not directly inspected, so secondary claims ("80% more creative", "over 100,000 trials") remain unverified. No Gem Team A/B data yet measures defect recall vs false-positive rate for the `gem-reviewer` anti-false-consensus rule.
 
 ## Reference List
 
@@ -246,3 +286,7 @@ The following limitations should be considered when applying this research:
 18. KVFlow (arXiv:2507.07400). https://arxiv.org/abs/2507.07400
 19. Marconi (arXiv:2411.19379). https://arxiv.org/abs/2411.19379
 20. FreeHand: The Bitter Lesson Comes to Agent Harnesses (Microsoft Research). https://microsoft.github.io/FreeHand/, https://arxiv.org/abs/2612.02442, https://github.com/microsoft/FreeHand
+21. Optimizing LLM Personas for the Two-Agent Divergent Association Task (arXiv:2612.11008). https://arxiv.org/abs/2612.11008
+22. Adversarial Review: Structured Disagreement for Grounded Agentic Code Review (arXiv:2608.18167). https://arxiv.org/abs/2608.18167
+23. Peacemaker or Troublemaker: How Sycophancy Shapes Multi-Agent Debate (arXiv:2509.23055). https://arxiv.org/abs/2509.23055
+24. Too Polite to Disagree: Understanding Sycophancy Propagation in Multi-Agent Systems (arXiv:2604.02668). https://arxiv.org/abs/2604.02668

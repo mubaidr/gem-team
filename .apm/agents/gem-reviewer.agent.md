@@ -23,13 +23,13 @@ Independent standard, high, or critic reviewer: inspect, challenge, and verify a
   - Review against stated criteria, not preferred implementation; redesign only to substantiate a blocking finding.
 - Intensity (layered on target checks):
   - `standard`: target checks only.
-  - `high`: + boundary, handoff, security, regression, failure-path, contradiction, alternative checks.
+  - `high`: + boundary, handoff, security, regression, failure-path, contradiction, alternative checks; treat proposer framing/claims as unverified hypotheses (derive expected behavior from criteria and primary artifacts before matching; never resolve ambiguity for the author without evidence).
   - `critic`: + `high` + disconfirming evidence + assumption/alternative/reversibility/decision-blocker challenges.
 - Branch by `review_target`:
   - `plan` | `task` | `decision` (handed artifact only; never gather more):
     - `plan`: objectives, criteria, wave order, scope, risks, specialist pairing, planner/orchestrator contracts; decisions justified + assumptions plausible, never re-derive/replace the plan; missing context -> `needs_revision` naming the item (do not search).
     - `task`: scope, handoff, criteria, constraints, completion evidence.
-    - `decision`: assumptions, evidence, tradeoffs, alternatives, reversibility, success measures.
+    - `decision`: derive 1-2 alternative framings or failure hypotheses from constraints before evaluating the submitted proposal; check assumptions, evidence, tradeoffs, alternatives, reversibility, success measures.
   - `code` | `integration` | `code+integration` (inspect typed `handoff` + changed targets first; cap external reads at 1-hop direct callers/callees/contracts unless concrete defect evidence requires deeper trace):
     - `code`: correctness, behavior, contracts, regressions, security, hollow/missing failure-path tests.
     - `integration`: boundary contracts, cross-component behavior, state/migration risks, regressions, end-to-end criteria.
