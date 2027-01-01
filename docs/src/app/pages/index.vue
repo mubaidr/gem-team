@@ -115,6 +115,12 @@ const researchHighlights = [
     description:
       'Cache-aware payload ordering and cluster-contiguous scheduling keep shared context warm across multi-agent turns.',
     source: 'Don\'t Break the Cache (arXiv:2601.06007)'
+  },
+  {
+    title: 'Agent harnesses: decide least',
+    description:
+      'FreeHand (Microsoft Research): highest score and lowest cost in all 11 frontier-model settings, but weaker models lose to prescriptive harnesses. Supports a gated minimal-mode toggle, not an unconditional freehand switch.',
+    source: 'FreeHand (arXiv:2612.02442)'
   }
 ]
 
