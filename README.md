@@ -1,5 +1,29 @@
-Sponsored by Browser302 ( https://browser302.com/?ref=YOUR_CODE )
-Cloud Stealth Chromium & 32-tool Remote HTTP MCP for AI agents on Dedicated residential IPs. Use code NY2027 for bonus starter compute.
+> **Sponsored by [Browser302](https://browser302.com/?ref=YOUR_CODE)** (partner link) - Cloud Chromium and Remote HTTP MCP for AI agents on dedicated residential IPs. Use code `NY2027` for bonus starter compute.
+>
+> **Optional sponsored MCP setup** (endpoint and tool behavior not independently verified):
+> - Endpoint: `https://app.browser302.com/mcp`
+> - Auth header: `Authorization: Bearer YOUR_BROWSER302_API_KEY` (API key: https://app.browser302.com/)
+> - Claude CLI:
+>
+>   ```bash
+>   claude mcp add --transport http browser302 https://app.browser302.com/mcp --header "Authorization: Bearer YOUR_BROWSER302_API_KEY"
+>   ```
+>
+> - VS Code / GitHub Copilot MCP JSON:
+>
+>   ```json
+>   {
+>     "servers": {
+>       "browser302": {
+>         "type": "http",
+>         "url": "https://app.browser302.com/mcp",
+>         "headers": {
+>           "Authorization": "Bearer YOUR_BROWSER302_API_KEY"
+>         }
+>       }
+>     }
+>   }
+>   ```
 
 # Gem Team
 
