@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.162.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.161.0...gem-team-v1.162.0) (2027-01-01)
+
+
+### 📝 Documentation
+
+* restructure README header and add sponsors ([4397720](https://github.com/mubaidr/gem-team/commit/43977209ad35669f1c25775c3d408f8a9bc134e2))
+
 ## [1.161.0](https://github.com/mubaidr/gem-team/compare/gem-team-v1.160.0...gem-team-v1.161.0) (2026-12-19)
 
 
