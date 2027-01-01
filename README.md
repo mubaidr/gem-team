@@ -1,30 +1,3 @@
-> **Sponsored by [Browser302](https://browser302.com/?ref=YOUR_CODE)** (partner link) - Cloud Chromium and Remote HTTP MCP for AI agents on dedicated residential IPs. Use code `NY2027` for bonus starter compute.
->
-> **Optional sponsored MCP setup** (endpoint and tool behavior not independently verified):
-> - Endpoint: `https://app.browser302.com/mcp`
-> - Auth header: `Authorization: Bearer YOUR_BROWSER302_API_KEY` (API key: https://app.browser302.com/)
-> - Claude CLI:
->
->   ```bash
->   claude mcp add --transport http browser302 https://app.browser302.com/mcp --header "Authorization: Bearer YOUR_BROWSER302_API_KEY"
->   ```
->
-> - VS Code / GitHub Copilot MCP JSON:
->
->   ```json
->   {
->     "servers": {
->       "browser302": {
->         "type": "http",
->         "url": "https://app.browser302.com/mcp",
->         "headers": {
->           "Authorization": "Bearer YOUR_BROWSER302_API_KEY"
->         }
->       }
->     }
->   }
->   ```
-
 # Gem Team
 
 **Turn AI coding into an engineering process.**
@@ -45,6 +18,18 @@ These are just agent definitions and system instructions - nothing complex, noth
   <img src="https://img.shields.io/badge/license-Apache%202.0-green?style=flat-square" alt="Apache-2.0 license">
   <img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square" alt="Pull requests welcome">
 </p>
+
+> **Sponsored by [Browser302](https://browser302.com/?ref=mubaidr)** (partner link) - Cloud Chromium and Remote HTTP MCP for AI agents on dedicated residential IPs. Use code `NY2027` for bonus starter compute.
+>
+> **Optional sponsored MCP setup** (endpoint and tool behavior not independently verified):
+>
+> - Endpoint: `https://app.browser302.com/mcp`
+> - Auth header: `Authorization: Bearer YOUR_BROWSER302_API_KEY` (API key: https://app.browser302.com/)
+> - Claude CLI:
+>
+>   ```bash
+>   claude mcp add --transport http browser302 https://app.browser302.com/mcp --header "Authorization: Bearer YOUR_BROWSER302_API_KEY"
+>   ```
 
 ## Real-world performance
 
