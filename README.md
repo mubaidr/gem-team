@@ -1,16 +1,12 @@
 # Gem Team
 
-**Turn AI coding into an engineering process.**
+**Turn AI coding into an engineering process.** Nothing complex, nothing hidden, no magic.
 
 > Agent definitions that enforce good software engineering: optimizing cost, time, and quality.
-
-These are just agent definitions and system instructions - nothing complex, nothing hidden, no magic.
 
 <p align="center">
   <a href="https://mubaidr.github.io/gem-team/"><b>Visit Homepage</b></a>
 </p>
-
-<br/>
 
 <p align="center">
   <img src="https://img.shields.io/badge/APM-mubaidr/gem--team-blue?style=flat-square" alt="APM package: mubaidr/gem-team">
@@ -19,24 +15,6 @@ These are just agent definitions and system instructions - nothing complex, noth
   <img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square" alt="Pull requests welcome">
 </p>
 
-> **Sponsored by [Browser302](https://browser302.com/?ref=mubaidr)** (partner link) - Cloud Chromium and Remote HTTP MCP for AI agents on dedicated residential IPs. Use code `NY2027` for bonus starter compute.
->
-> **Optional sponsored MCP setup** (endpoint and tool behavior not independently verified):
->
-> - Endpoint: `https://app.browser302.com/mcp`
-> - Auth header: `Authorization: Bearer YOUR_BROWSER302_API_KEY` (API key: https://app.browser302.com/)
-> - Claude CLI:
->
->   ```bash
->   claude mcp add --transport http browser302 https://app.browser302.com/mcp --header "Authorization: Bearer YOUR_BROWSER302_API_KEY"
->   ```
-
-## Real-world performance
-
-> Sub-$0.001 per API call on 100K+ token contexts. 82.8M+ tokens processed across 666 agent runs, with typical responses completing in 2-5 seconds. Prompt caching turns large contexts into sub-penny operations and lowers token cost in the author's self-reported benchmark; not independently audited. The $0.15/M uncached vs $0.003/M cached gap is an input-token price ratio, not an end-to-end saving.
-
-_Observed during Gem-Team development using DeepSeek V4.1 Flash via CommandCode._
-
 ## The Problem
 
 Current AI coding is often one-off and ad-hoc. You get code, but you don't get a repeatable process. This leads to inconsistent quality, wasted tokens, and a lack of long-term learning.
@@ -44,6 +22,14 @@ Current AI coding is often one-off and ad-hoc. You get code, but you don't get a
 ## The Solution
 
 Gem Team wraps your AI with a disciplined engineering delivery system. It enforces good software engineering practices automatically, so you get better results with less effort.
+
+> **Sponsor: [Browser302](https://browser302.com/?ref=mubaidr)** is a **Cloud Chromium** and Remote HTTP MCP for AI agents on dedicated residential IPs. Use code `NY2027` for bonus starter compute.
+
+## Real-world performance
+
+> Sub-$0.001 per API call on 100K+ token contexts. 82.8M+ tokens processed across 666 agent runs, with typical responses completing in 2-5 seconds. Prompt caching turns large contexts into sub-penny operations and lowers token cost in the author's self-reported benchmark; not independently audited. The $0.15/M uncached vs $0.003/M cached gap is an input-token price ratio, not an end-to-end saving.
+
+_Observed during Gem-Team development using DeepSeek V4.1 Flash via CommandCode._
 
 ## Why Gem Team?
 
@@ -297,3 +283,16 @@ Gem Team's design decisions are grounded in verifiable research, provider docume
 ## Support
 
 If you have questions or need help, please open an issue on [GitHub](https://github.com/mubaidr/gem-team/issues).
+
+## Optional Sponsored MCP setup
+
+> - Endpoint: `https://app.browser302.com/mcp`
+> - Auth header: `Authorization: Bearer YOUR_BROWSER302_API_KEY` (API key: https://app.browser302.com/)
+> - Claude CLI:
+>   ```bash
+>   claude mcp add --transport http browser302 https://app.browser302.com/mcp --header "Authorization: Bearer YOUR_BROWSER302_API_KEY"
+>   ```
+
+## Sponsors
+
+[Become a sponsor](https://mubaidr.gumroad.com/l/sponsor)
