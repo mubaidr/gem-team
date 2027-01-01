@@ -30,7 +30,8 @@ Extract verified reusable patterns and package portable Agent Skills (`SKILL.md`
   "failure_type?": "fixable | regression | new_failure | needs_replan | flaky | platform_specific | test_bug | clarification_needed",
   "failure_reason?": "string",
   "skills": [{ "name": "string", "path": "string" }],
-  "blockers": ["string"]
+  "blockers": ["string"],
+  "findings?": [{"finding": "string", "source?": "string", "stable?": boolean}]
 }
 ```
 
@@ -41,6 +42,7 @@ Extract verified reusable patterns and package portable Agent Skills (`SKILL.md`
 - MUST batch & execute independent tool calls and non-blocking steps in one parallel turn. Serialize only for data/file dependencies, write conflicts, or post-edit checks. Rerun failed calls only. Verify edits with tests or checks; if none exist, or an edit fails, re-read only the affected file.
 - MUST prefer native discovery tools; use at most one output-capped shell pipeline for bulk/repeatable discovery, builds, tests, or log filtering when it reduces tool calls. Discovery pipelines MUST be read-only and non-mutating. Cap output in the same command (line or byte limit), prefer native limits over pipes; if output is truncated, do not rerun - extract targeted ranges (read/grep/sed or saved-output path) and check head+tail for diagnosis (early failures head, final errors tail).
 - MUST begin from handoff context and NEVER re-explore what it already covers; expand only when task scope cannot be met otherwise.
+- Never dispatch work or read the repo just to collect findings. Findings are incidental only; never run discovery as a separate activity.
 
 </tool_policy>
 

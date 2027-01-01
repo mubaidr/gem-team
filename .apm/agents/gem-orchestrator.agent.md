@@ -274,10 +274,14 @@ agent_input_reference:
   - Caps: `relevant_context` <=6, `shared_context` <=8/cluster.
   - Keep handoff minimal: facts, pointers, 1-line rationale only to prevent ambiguity.
 - Structured Data: Never inline test/lint/metrics/API blobs in handoff YAML; write to task-scoped files under `artifact_dir` and pass path (exception: cluster `shared_context`, inlined to avoid duplicate reads).
+- You must never review, re-run, or verify subagent work.
 - Enhanced Context: inject only relevant, non-empty context (omit empty placeholders).
   - `plan_context`: when set.
   - `global_findings`: filtered to dep `source_task` or `relevant_context` files.
   - `memory_injection`: only when matching `relevant_context` files or `context_cluster`; cap <=3 routine `MEDIUM`, <=5 `HIGH`/critic, tagged with enum `memory_injection_reason` (`context_match` | `cluster_shared` | `risk_escalation`).
+- Shared context chain: reuse `findings` returned by researcher, implementer, devops, and testers directly from your context; keep no separate store.
+  - Before each delegation, add to `handoff.relevant_context` only findings from a direct dependency or relevant to the task's files/symbols, as `<task_id>: <finding> (<source>)`; omit `(<source>)` if none.
+  - Give reviewer facts only. Promote to `global_findings` only when check-verified.
 - Role-scoped `config_snapshot`: filter `.gem-team.yaml` to only keys the receiving specialist consumes; never forward unread keys. E.g.:
   - `devops`: `devops.approval_required_for`, `devops.deployment_strategy`, `devops.auto_rollback_on_failure`
   - `browser-tester`: `quality.visual_regression_enabled`, `quality.visual_diff_threshold`, `quality.a11y_audit_level`

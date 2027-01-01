@@ -9,7 +9,8 @@ These are just agent definitions and system instructions - nothing complex, noth
 ### Key Features
 
 - **Quality by Default**: TDD, code reviews, and security audits happen automatically
-- **Smart & Efficient**: Fewer tokens, lower costs, no context bloat
+- **Smart & Efficient**: Fewer tokens, lower costs, no context bloat. Subagents return incidental `findings` (facts, symbols, commands, dead ends) which the orchestrator harvests into a shared context chain and injects into dependent tasks' `handoff.relevant_context`, so later tasks reuse what earlier ones already discovered instead of re-reading from scratch.
+- **Orchestrator does not review subagent workings**: it harvests and forwards context only; verification stays with `gem-reviewer`'s gate.
 - **Works With Your Tools**: Copilot, Claude, Cursor, Codex, Gemini, Windsurf
 - **Learns & Improves**: Remembers what works and packages reusable skills
 
