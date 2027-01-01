@@ -1,3 +1,6 @@
+Sponsored by Browser302 ( https://browser302.com/?ref=YOUR_CODE )
+Cloud Stealth Chromium & 32-tool Remote HTTP MCP for AI agents on Dedicated residential IPs. Use code NY2027 for bonus starter compute.
+
 # Gem Team
 
 **Turn AI coding into an engineering process.**
