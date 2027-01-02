@@ -5,7 +5,8 @@
 > Agent definitions that enforce good software engineering: optimizing cost, time, and quality.
 
 <p align="center">
-  <a href="https://mubaidr.github.io/gem-team/"><b>Visit Homepage</b></a>
+  <a href="https://mubaidr.github.io/gem-team/"><b>Homepage</b></a> | 
+  <a href="https://mubaidr.gumroad.com/l/sponsor"><b>Become a sponsor</b></a>
 </p>
 
 <p align="center">
@@ -22,6 +23,8 @@ Current AI coding is often one-off and ad-hoc. You get code, but you don't get a
 ## The Solution
 
 Gem Team wraps your AI with a disciplined engineering delivery system. It enforces good software engineering practices automatically, so you get better results with less effort.
+
+> **Sponsor: [Browser302](https://browser302.com/?ref=mubaidr)** is a **Cloud Chromium** and Remote HTTP MCP for AI agents on dedicated residential IPs. Use code `NY2027` for bonus starter compute.
 
 ## Real-world performance
 
@@ -278,10 +281,22 @@ Gem Team's design decisions are grounded in verifiable research, provider docume
 - [Contributing](CONTRIBUTING.md)
 - [License](LICENSE)
 
+## Sponsors
+
+[Become a sponsor](https://mubaidr.gumroad.com/l/sponsor)
+
+## Optional Sponsored MCP setup Browser302
+
+<p align="center"> <a href="https://browser302.com/?ref=mubaidr" rel="sponsored"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://browser302.com/assets/sponsors/github-sponsor-en-dark.png"> <source media="(prefers-color-scheme: light)" srcset="https://browser302.com/assets/sponsors/github-sponsor-en-light.png"> <img alt="Sponsored by Browser302 x Proxy302 — Cloud Chromium, 32-Tool Remote MCP &amp; 1:1 Dedicated Residential IPs" src="https://browser302.com/assets/sponsors/github-sponsor-en-light.png" width="100%"> </picture> </a> </p>
+
+> - Endpoint: `https://app.browser302.com/mcp?ref=mubaidr`
+> - Auth header: `Authorization: Bearer YOUR_BROWSER302_API_KEY` (Get your API key: https://app.browser302.com/)
+> - Claude CLI:
+>   ```bash
+>   claude mcp add --transport http browser302 https://app.browser302.com/mcp?ref=mubaidr --header "Authorization: Bearer YOUR_BROWSER302_API_KEY"
+>   ```
+
 ## Support
 
 If you have questions or need help, please open an issue on [GitHub](https://github.com/mubaidr/gem-team/issues).
 
-## Sponsors
-
-[Become a sponsor](https://mubaidr.gumroad.com/l/sponsor)
