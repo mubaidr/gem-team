@@ -5,7 +5,7 @@
 > Agent definitions that enforce good software engineering: optimizing cost, time, and quality.
 
 <p align="center">
-  <a href="https://mubaidr.github.io/gem-team/"><b>Visit Homepage</b></a> | 
+  <a href="https://mubaidr.github.io/gem-team/"><b>Homepage</b></a> | 
   <a href="https://mubaidr.gumroad.com/l/sponsor"><b>Become a sponsor</b></a>
 </p>
 
@@ -287,13 +287,13 @@ Gem Team's design decisions are grounded in verifiable research, provider docume
 
 ## Optional Sponsored MCP setup Browser302
 
-<p align="center"> <a href="https://browser302.com/?ref=YOUR_18_CHAR_CODE" rel="sponsored"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://browser302.com/assets/sponsors/github-sponsor-en-dark.png"> <source media="(prefers-color-scheme: light)" srcset="https://browser302.com/assets/sponsors/github-sponsor-en-light.png"> <img alt="Sponsored by Browser302 x Proxy302 — Cloud Chromium, 32-Tool Remote MCP &amp; 1:1 Dedicated Residential IPs" src="https://browser302.com/assets/sponsors/github-sponsor-en-light.png" width="100%"> </picture> </a> </p>
+<p align="center"> <a href="https://browser302.com/?ref=mubaidr" rel="sponsored"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://browser302.com/assets/sponsors/github-sponsor-en-dark.png"> <source media="(prefers-color-scheme: light)" srcset="https://browser302.com/assets/sponsors/github-sponsor-en-light.png"> <img alt="Sponsored by Browser302 x Proxy302 — Cloud Chromium, 32-Tool Remote MCP &amp; 1:1 Dedicated Residential IPs" src="https://browser302.com/assets/sponsors/github-sponsor-en-light.png" width="100%"> </picture> </a> </p>
 
-> - Endpoint: `https://app.browser302.com/mcp`
-> - Auth header: `Authorization: Bearer YOUR_BROWSER302_API_KEY` (API key: https://app.browser302.com/)
+> - Endpoint: `https://app.browser302.com/mcp?ref=mubaidr`
+> - Auth header: `Authorization: Bearer YOUR_BROWSER302_API_KEY` (Get your API key: https://app.browser302.com/)
 > - Claude CLI:
 >   ```bash
->   claude mcp add --transport http browser302 https://app.browser302.com/mcp --header "Authorization: Bearer YOUR_BROWSER302_API_KEY"
+>   claude mcp add --transport http browser302 https://app.browser302.com/mcp?ref=mubaidr --header "Authorization: Bearer YOUR_BROWSER302_API_KEY"
 >   ```
 
 ## Support
