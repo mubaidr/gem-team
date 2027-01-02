@@ -1,4 +1,4 @@
-# Gem Team
+# # Gem Team
 
 **Turn AI coding into an engineering process.** Nothing complex, nothing hidden, no magic.
 
@@ -280,11 +280,13 @@ Gem Team's design decisions are grounded in verifiable research, provider docume
 - [Contributing](CONTRIBUTING.md)
 - [License](LICENSE)
 
-## Support
+## Sponsors
 
-If you have questions or need help, please open an issue on [GitHub](https://github.com/mubaidr/gem-team/issues).
+[Become a sponsor](https://mubaidr.gumroad.com/l/sponsor)
 
-## Optional Sponsored MCP setup
+## Optional Sponsored MCP setup Browser302
+
+<p align="center"> <a href="https://browser302.com/?ref=YOUR_18_CHAR_CODE" rel="sponsored"> <picture> <source media="(prefers-color-scheme: dark)" srcset="https://browser302.com/assets/sponsors/github-sponsor-en-dark.png"> <source media="(prefers-color-scheme: light)" srcset="https://browser302.com/assets/sponsors/github-sponsor-en-light.png"> <img alt="Sponsored by Browser302 x Proxy302 — Cloud Chromium, 32-Tool Remote MCP &amp; 1:1 Dedicated Residential IPs" src="https://browser302.com/assets/sponsors/github-sponsor-en-light.png" width="100%"> </picture> </a> </p>
 
 > - Endpoint: `https://app.browser302.com/mcp`
 > - Auth header: `Authorization: Bearer YOUR_BROWSER302_API_KEY` (API key: https://app.browser302.com/)
@@ -293,6 +295,7 @@ If you have questions or need help, please open an issue on [GitHub](https://git
 >   claude mcp add --transport http browser302 https://app.browser302.com/mcp --header "Authorization: Bearer YOUR_BROWSER302_API_KEY"
 >   ```
 
-## Sponsors
+## Support
 
-[Become a sponsor](https://mubaidr.gumroad.com/l/sponsor)
+If you have questions or need help, please open an issue on [GitHub](https://github.com/mubaidr/gem-team/issues).
+
