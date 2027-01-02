@@ -5,7 +5,8 @@
 > Agent definitions that enforce good software engineering: optimizing cost, time, and quality.
 
 <p align="center">
-  <a href="https://mubaidr.github.io/gem-team/"><b>Visit Homepage</b></a>
+  <a href="https://mubaidr.github.io/gem-team/"><b>Visit Homepage</b></a> | 
+  <a href="https://mubaidr.gumroad.com/l/sponsor"><b>Become a sponsor</b></a>
 </p>
 
 <p align="center">
